@@ -1,4 +1,4 @@
-// Cloudflare Workers settings for the website. See docs/DEPLOYMENT.md.
+// Cloudflare Workers settings for the website. The agent sets these up: see docs/DEPLOYMENT.md.
 // Build command: sh tools/build_public.sh     Deploy command: npx wrangler deploy
 {
   // Must match the name of the Worker in the Cloudflare dashboard. It becomes part of the web address.

@@ -1,5 +1,7 @@
 # Troubleshooting
 
+**If this is your archive,** tell your agent what you see, in your own words. A screenshot helps. The rest of this page is for the agent.
+
 ## Running the tools
 
 **`PyYAML is missing`**: run `python3 -m pip install -r requirements.txt`. If it says "externally managed environment", make a virtual environment first:
@@ -38,13 +40,13 @@ python3 -m pip install -r requirements.txt
 
 **A photo doesn't show**: it goes in `media/photos/`, and the name starts with the person's number: `P0012-mary-roe-portrait.jpg`. A record image goes in `media/` and starts with the source number.
 
-**Someone is missing from the website but is on my copy**: they count as living. If they have died, record the death or set `living: false`. See [Privacy](PRIVACY.md#who-counts-as-living).
+**Someone is missing from the website but is on the owner's copy**: they count as living. If they have died, record the death or set `living: false`. See [Privacy](PRIVACY.md#who-counts-as-living).
 
 **`Nothing was written: living people would still be named`**: this is the safety net. It lists where. Reword the text or rename the file.
 
 **The map puts someone in the wrong place**: see [the map guide](MAP.md).
 
-**I still see the old version**: reload with Shift held down, and compare the build date at the bottom of the menu.
+**The owner still sees the old version**: reload with Shift held down, and compare the build date at the bottom of the menu.
 
 ## Deploying
 

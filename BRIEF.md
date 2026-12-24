@@ -1,4 +1,4 @@
-# Brief for a new researcher (human or AI)
+# Brief for the agent
 
 The short version of the rules. The reasons are in [METHODOLOGY.md](METHODOLOGY.md).
 

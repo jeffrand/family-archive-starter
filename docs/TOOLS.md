@@ -1,5 +1,7 @@
 # Tools
 
+**If this is your archive,** tell your agent what you want, and it picks the command. The rest of this page is for the agent.
+
 Run every command from the top folder of the repository.
 
 ## The three you will use most
@@ -21,7 +23,7 @@ Run every command from the top folder of the repository.
 
 | Command | Result |
 | --- | --- |
-| `python3 tools/build_site.py` | `site/index.html`: your own copy, everyone shown |
+| `python3 tools/build_site.py` | `site/index.html`: the owner's copy, everyone shown |
 | `python3 tools/build_site.py --website` | `dist/`: the folder to put online. Living people are treated as `archive.yaml` says |
 | `sh tools/build_public.sh` | The same as `--website`, starting clean and installing what it needs. Your host runs this |
 
@@ -56,7 +58,7 @@ Both hold **everyone, living people included**. They are never committed. Don't 
 
 ## Once only
 
-`python3 tools/start_fresh.py` puts the example family aside. See [Getting started](GETTING_STARTED.md).
+`python3 tools/start_fresh.py` puts the example family aside. See [AGENTS.md](../AGENTS.md#setting-up-an-archive-for-someone-new).
 
 ## Tests
 

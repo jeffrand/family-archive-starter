@@ -158,13 +158,15 @@ A family story in `articles/` lists the people it is about. When a source about 
 
 ## From the archive to the web
 
+The agent carries out every stage. The owner reads the result and decides who can see it.
+
 Publishing is part of the method. The site is always built from the records and never edited by hand, so what relatives read is what the archive can support.
 
 | Stage | What happens | Command or place |
 | --- | --- | --- |
 | 1. Check | Every record is validated. Errors must be 0 | `python3 tools/check_archive.py` |
 | 2. Rebuild | Generated lists and your own copy of the site are refreshed | `python3 tools/update.py` |
-| 3. Read | Open `site/index.html` and read the pages you changed | your browser |
+| 3. Read | Read the changed pages in `site/index.html`, and show them to the owner | a browser |
 | 4. Commit | One commit per finding or small batch, saying what was added | `git commit`, `git push` |
 | 5. Verify | GitHub repeats the checks, tests the tools and tries the build | `.github/workflows/check.yml` |
 | 6. Publish | The host builds `dist/`, applies the living-people setting and puts it online | `sh tools/build_public.sh`, `wrangler.jsonc` |
@@ -177,7 +179,7 @@ Principles behind it:
 - **The safe setting is the default.** Showing living people is a deliberate change, made after a login is in place and tested.
 - **Going back is easy.** Revert the commit, and the site follows.
 
-The full walkthrough, from no account to a site behind a login, is [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+The full steps for the agent, from no site to one behind a login, are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Changing these rules
 

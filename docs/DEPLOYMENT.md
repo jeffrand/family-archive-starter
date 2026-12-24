@@ -1,86 +1,83 @@
-# Deployment: putting your site online
+# Deployment: putting the site online
 
-The website is a folder of plain files called `dist/`. Any web host can serve it. There is no database and no server program to look after.
+**If this is your archive,** ask your agent:
 
-Choose one:
+> Put my site online with Cloudflare, so that only the people on this list can open it. Tell me when you need me to approve something.
 
-| Option | Who can open it | Cost | Effort |
-| --- | --- | --- | --- |
-| **A. Don't deploy** | You, on your own computer | Free | None |
-| **B. Cloudflare Workers** (recommended) | Anyone with the address, or only people you name | The free plan is enough for most families | About 30 minutes |
-| **C. Any other static host** | Depends on the host | Varies | Varies |
+Your part is to have free [GitHub](https://github.com/signup) and [Cloudflare](https://dash.cloudflare.com/sign-up) accounts, sign in, approve what the agent asks for, and say who may see the site. After that, every change to the archive is published by itself, and you never need to open Cloudflare again. Read [Privacy](PRIVACY.md) before you choose who can see it.
 
-Read [Privacy](PRIVACY.md) first. In short: **a private repository does not make the website private.** Unless you add a login, anyone who has the address can read the site.
+**The rest of this page is for the agent.**
 
-## Before you deploy
+## How it works
+
+The website is a folder of plain files, `dist/`, served by a Cloudflare Worker. Cloudflare is connected to the private GitHub repository: each push to `main` makes it run `sh tools/build_public.sh` and then `npx wrangler deploy`. There is no database or server program. The free plan is enough for most families.
+
+A private repository does **not** make the website private. Without a login, anyone who has the address can read it.
+
+## Before you begin
+
+1. Settle two things with the owner: who may open the site (a list of email addresses, or everyone), and whether they have a domain they want to use.
+2. Leave `website_living_people: hide` in `archive.yaml`. The first deploy is public until the login is on.
+3. Confirm that the GitHub repository is private and up to date.
+4. Build and check what a stranger would see:
+
+   ```sh
+   python3 tools/check_archive.py     # must say 0 errors
+   sh tools/build_public.sh           # builds dist/
+   python3 -m http.server 8000 --directory dist
+   ```
+
+   Search the site at <http://localhost:8000> for each living person by name. They must not be there. Then stop the server.
+
+## 1. Get access to Cloudflare
+
+Use whichever of these you have. The owner approves it in their browser. Never ask for their password.
+
+- **On the owner's computer:** run `npx wrangler login`. A browser page opens, and the owner chooses **Allow**. This needs [Node.js](https://nodejs.org/); install it if it is missing.
+- **Cloudflare's tools for agents:** see [Cloudflare's agent setup](https://developers.cloudflare.com/agent-setup/claude-code/). The owner approves the permissions once.
+- **A browser you can control,** where the owner is signed in to Cloudflare. Use it for the dashboard steps below.
+- **No browser, such as a cloud session:** have the owner create an API token from the **Edit Cloudflare Workers** template, limited to their account, and save it as a secret named `CLOUDFLARE_API_TOKEN` in your environment's settings. A token must never go in the chat or the repository.
+
+## 2. Name the site and publish it once
+
+In `wrangler.jsonc`, set `"name"` to a name of the owner's choosing, in lower-case letters, numbers and dashes. It becomes part of the web address. Commit and push, then:
 
 ```sh
-python3 tools/check_archive.py     # must say 0 errors
-sh tools/build_public.sh           # builds dist/
-python3 -m http.server 8000 --directory dist
+npx wrangler deploy
 ```
 
-Open <http://localhost:8000> and read the site as a stranger would. Look up a living relative by name. With the default setting they should not be there. Press Ctrl+C to stop.
+It prints the address, which ends in `workers.dev`.
 
-(`sh` is built in on Mac and Linux. On Windows, use the Git Bash window that comes with Git.)
+## 3. Add the login
 
-## A. Use it without deploying
+Do this straight after the first deploy, unless the owner wants the site open to everyone. [Cloudflare Access](https://developers.cloudflare.com/workers/configuration/cloudflare-access/) puts a sign-in page in front of the whole site.
 
-Run `python3 tools/build_site.py` and open `site/index.html`. To carry it to a family gathering, build the folder with everyone in it and copy that:
+- **In the dashboard:** open the Worker under **Workers & Pages**, then its **Access** tab. Choose **Protect this Worker behind Access**, then **All traffic**, which also covers a custom domain and preview copies. Choose or create a policy that allows the owner's list of email addresses, then **Apply Access**.
+- **With the API:** create a `self_hosted` Access application whose destination has type `worker` and this Worker's ID, with an `allow` policy for the listed email addresses. The page linked above has the current request. The token needs permission to manage Access applications, which the Workers template doesn't include.
 
-```sh
-python3 tools/build_site.py --website --living full --out dist-family
-```
+If Cloudflare first asks for Zero Trust to be set up, the owner has to approve that.
 
-`dist-family/index.html` works from a USB stick with no internet. It holds everything about everyone, so treat the stick like a diary, and delete the folder afterwards rather than committing it.
+**Test it.** Request the address signed out: the answer must be a sign-in page, with none of the site in it. Then ask the owner to sign in as someone on the list.
 
-## B. Cloudflare Workers
+## 4. Connect it to GitHub
 
-Once this is set up, every push to `main` rebuilds and publishes the site. The steps follow [Cloudflare's guide](https://developers.cloudflare.com/workers/ci-cd/builds/) as of December 2026. If a button has been renamed since, look there.
-
-### 1. Name your site
-
-In `wrangler.jsonc`, change `"name": "family-archive"` to a name of your own, using lower-case letters, numbers and dashes. It becomes part of the web address. Commit and push.
-
-### 2. Connect the repository
-
-1. Create a free account at [dash.cloudflare.com](https://dash.cloudflare.com/).
-2. Open **Workers & Pages**, choose **Create application**, then **GitHub**.
-3. Sign in to GitHub when asked, and give Cloudflare access to **only** your archive repository.
-4. Choose the repository and set:
+This is what makes every push publish itself. In the dashboard, open the Worker, then **Settings > Builds > Connect**, and choose GitHub. The first time, the owner approves Cloudflare's GitHub app: have them give it **only** this repository. Then set:
 
 | Setting | Value |
 | --- | --- |
-| Project name | exactly the `name` in `wrangler.jsonc`, or the build fails |
 | Production branch | `main` |
 | Build command | `sh tools/build_public.sh` |
 | Deploy command | `npx wrangler deploy` |
 | Root directory | leave as it is |
+| Builds for other branches | off, so unfinished work isn't published |
 
-5. Choose **Save and Deploy**. When it finishes, Cloudflare shows the address, which ends in `workers.dev`.
+The Worker's name must be the same as `name` in `wrangler.jsonc`, or the build fails.
 
-**This first deploy is public**, which is why `website_living_people` starts as `hide`. Add the login (step 3) before you change that setting.
+Once the GitHub app is approved, the same can be done with the [Builds API](https://developers.cloudflare.com/workers/ci-cd/builds/api-reference/).
 
-### 3. Add a login (recommended)
+**Test it.** Push a small change, wait for the build to finish, and check that the live site has the new build date, at the bottom of its menu.
 
-[Cloudflare Access](https://developers.cloudflare.com/workers/configuration/cloudflare-access/) puts a sign-in page in front of the whole site.
-
-1. In **Workers & Pages**, choose your Worker, then its **Access** tab.
-2. Choose **Protect this Worker behind Access**, then **All traffic**. This covers the main address, any domain of your own, and preview copies.
-3. Under **Authentication policy**, choose or create the policy that says who may come in. For a family, that is a policy allowing a list of email addresses. You may first be asked to turn on Zero Trust for your account.
-4. Choose **Apply Access**.
-
-**Test it.** Open the address in a private browser window. You should see a sign-in page and none of the site. Sign in as someone on the list, and then try an address that isn't.
-
-Once the test passes, you can show living relatives to the people you let in: set `website_living_people: full` (or `limited`) in `archive.yaml`, commit, and push.
-
-If you ever remove the login, set it back to `hide` **first** and wait for that build to finish.
-
-### 4. Turn off branch previews, or protect them
-
-Cloudflare can publish a preview copy for branches other than `main`. "All traffic" in step 3 protects those too. If you skipped the login, go to **Settings > Build** and turn off builds for non-production branches, so half-finished work isn't published.
-
-### 5. Use your own address (optional)
+## 5. Use the owner's own address (optional)
 
 The domain must be on the same Cloudflare account. In `wrangler.jsonc`, add a comma after the `assets` line and then:
 
@@ -88,46 +85,39 @@ The domain must be on the same Cloudflare account. In `wrangler.jsonc`, add a co
 "routes": [{ "pattern": "family.example.com", "custom_domain": true }]
 ```
 
-Commit and push. Then repeat the private-window test on the new address.
+Commit and push. Then repeat the signed-out test on the new address.
 
-### Deploying by hand instead
-
-With [Node.js](https://nodejs.org/) installed, you can publish from your computer without connecting GitHub:
-
-```sh
-sh tools/build_public.sh
-npx wrangler login
-npx wrangler deploy
-```
-
-### Limits to know about
-
-- Cloudflare refuses any single file over **25 MiB**. The build splits the data to stay under it, but a very large scan in `media/` can still be refused. Shrink it.
-- The free plan allows **20,000 files** per site. ([Current limits](https://developers.cloudflare.com/workers/platform/limits/).)
-
-## C. Another host
-
-Give the host these two facts:
-
-- **Build command:** `sh tools/build_public.sh` (needs Python 3.10 or newer)
-- **Folder to publish:** `dist`
-
-Or build it yourself and upload the contents of `dist/`. The file `dist/_headers`, which asks search engines to stay away, is understood by Cloudflare and Netlify. Other hosts ignore it, though every page also carries the same request itself.
-
-**GitHub Pages:** from a private repository it needs a paid GitHub plan, and [the site is public even when the repository is private](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site). Use it only with `hide`.
-
-## After it is live
-
-- **Updating:** push to `main`. Allow a few minutes, then reload. The build date is at the bottom of the site's menu.
-- **Undoing a bad update:** `git revert` the commit and push. For something urgent, use the **Deployments** list on your Worker in Cloudflare to go back to an earlier version.
-- **Something private got out:** follow [the steps in Privacy](PRIVACY.md#if-something-private-gets-out).
-- **Checks:** GitHub runs `.github/workflows/check.yml` on every push and emails you if a record is broken. It is separate from the deploy: Cloudflare publishes whether or not that check passes, so run `python3 tools/update.py` before you push.
-- **Backups:** the repository is the archive. Anyone with a clone has a full backup, so keep one on a second computer or drive.
-
-## Checklist
+## 6. Finish
 
 - [ ] The repository is private
 - [ ] `check_archive.py` reports 0 errors
-- [ ] `website_living_people` is `hide`, or a login is in place and tested
-- [ ] A living relative's name, searched for on the live site while signed out, finds nothing
-- [ ] The name in `wrangler.jsonc` matches the project in Cloudflare
+- [ ] The login is on and tested, or the owner chose an open site and `website_living_people` is `hide`
+- [ ] Signed out, a living relative's name finds nothing on the live site
+- [ ] A push to `main` publishes by itself
+
+Give the owner the address, and tell them who can open it and whether living people appear. Note both decisions in `PROMPTS.md`, and put the address there too.
+
+Only after the login test passes, and only if the owner asks, set `website_living_people` to `limited` or `full`, commit and push. If the login is ever removed, set it back to `hide` **first**, and wait for that build to finish.
+
+## Looking after it
+
+- **Updating:** push to `main`. Run `python3 tools/update.py` first: GitHub's own check is separate, and Cloudflare publishes whether or not it passes.
+- **Undoing a bad update:** `git revert` the commit and push. If it is urgent, go back to an earlier version in the Worker's **Deployments** list, or with `npx wrangler rollback`.
+- **Something private got out:** follow [the steps in Privacy](PRIVACY.md#if-something-private-gets-out) at once.
+- **Limits:** Cloudflare refuses any single file over **25 MiB**. The build splits the data to stay under it, but shrink a very large scan in `media/`. The free plan allows **20,000 files** per site. ([Current limits](https://developers.cloudflare.com/workers/platform/limits/).)
+
+These steps follow Cloudflare's documentation as of December 2026. If a name or button has changed, go by the linked pages, and correct this one.
+
+## If they don't want it online
+
+Open `site/index.html` on their computer. For a family gathering, build a folder that works from a USB stick with no internet:
+
+```sh
+python3 tools/build_site.py --website --living full --out dist-family
+```
+
+It holds everything about everyone, so tell them to treat the stick like a diary. Delete the folder afterwards, and never commit it.
+
+## If they use another host
+
+Any static host works. The build command is `sh tools/build_public.sh` (Python 3.10 or newer), and the folder to publish is `dist`. GitHub Pages [is public even when the repository is private](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site), so use it only with `hide`.

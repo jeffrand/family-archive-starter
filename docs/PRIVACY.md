@@ -1,6 +1,6 @@
 # Privacy: living people
 
-An archive like this gathers birth dates, addresses, maiden names and family links in one place. That is what makes it useful, and it is also what an identity thief would want. Decide how to handle living people before you put anything online, and ask them.
+An archive like this gathers birth dates, addresses, maiden names and family links in one place. That is what makes it useful, and it is also what an identity thief would want. Decide how to handle living people before you put anything online, and ask them. Your agent applies whatever you decide: tell it, for example, *"Show living people by name, but with birth years only."*
 
 ## Three places, three audiences
 
@@ -8,13 +8,13 @@ An archive like this gathers birth dates, addresses, maiden names and family lin
 | --- | --- | --- |
 | Your **repository** | You, and anyone you invite | Everything, including everything you have ever deleted |
 | `site/index.html` | Whoever you hand the file to | Everything |
-| The **website** (`dist/`) | Anyone with the address, unless you add [a login](DEPLOYMENT.md#3-add-a-login-recommended) | What `website_living_people` allows |
+| The **website** (`dist/`) | Anyone with the address, unless you add [a login](DEPLOYMENT.md#3-add-the-login) | What `website_living_people` allows |
 
 Keep the repository private, even though the starter it came from is public. Never add your family to a fork of the starter, because forks of a public repository are public. If you ever want to make it public, don't: publish the website instead.
 
 ## The setting
 
-In `archive.yaml`:
+The agent keeps your choice in `archive.yaml`:
 
 | `website_living_people` | What visitors see |
 | --- | --- |
@@ -22,11 +22,7 @@ In `archive.yaml`:
 | `limited` | Everyone is named, with their relatives and story. Exact birth dates become years, and street addresses in recent records are blanked. |
 | `full` | Everything. Use it only behind a login. |
 
-Try a mode without changing the setting:
-
-```sh
-python3 tools/build_site.py --website --living limited --out /tmp/try
-```
+To see a choice before you make it, ask: *"Build me a trial copy with the limited setting, and open it."*
 
 ## Who counts as living
 
@@ -46,13 +42,13 @@ Before writing the site, the tool searches every page and file name for the full
 - a face in a photo, or a name written on a scanned page
 - a relative who isn't in the archive at all
 
-So name photos by the people in them (`P0012-...`), keep living people out of captions, and read the site yourself before you share the address.
+So tell the agent who is in each photo you give it, and read the site yourself before you share the address.
 
 ## Never store these, for anyone living
 
 Social Security or other national ID numbers, bank or card details, passwords, medical records. None of them proves a relationship, a date or a place. The checker fails if it sees something shaped like a US Social Security number, but it doesn't recognise the others.
 
-When a record you cite shows such a number, transcribe the genealogy and leave the number out. Crop or black it out in any image you save.
+When a record shows such a number, the agent transcribes the genealogy, leaves the number out, and crops or blacks it out in the saved image.
 
 ## Asking relatives
 
@@ -62,9 +58,11 @@ Privacy law differs from place to place, and publishing details about living peo
 
 ## If something private gets out
 
+Tell your agent: *"Take the site down now, then help me fix this."* The agent should:
+
 1. **Take the site down first.** In Cloudflare, turn on Access for all traffic, or delete the Worker.
-2. Fix the record or set `website_living_people: hide`, build, and check `dist/` yourself.
+2. Fix the record or set `website_living_people: hide`, build, and check `dist/`.
 3. Deploy again.
-4. Older deployments can keep their own addresses. Remove them in the host's deployment list.
-5. If it also reached a public repository, deleting the file isn't enough, because it stays in the history. Make the repository private, then follow [GitHub's guide to removing sensitive data](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository).
-6. If a password or key was exposed, change it. Removing it is not enough.
+4. Remove older deployments, which can keep their own addresses.
+5. If it also reached a public repository, make the repository private, then follow [GitHub's guide to removing sensitive data](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository). Deleting the file isn't enough, because it stays in the history.
+6. If a password or key was exposed, have you change it. Removing it is not enough.

@@ -70,4 +70,4 @@ slug = re.sub(r'[^a-z0-9]+', '-', archive.plain_ascii(f'{a.given} {a.surname}').
 cmd = [sys.executable, os.path.join(here, 'newperson.py'), 'P0001', slug, a.given, a.surname, a.sex]
 subprocess.run(cmd + (['--living'] if a.living else []), check=True)
 subprocess.run([sys.executable, os.path.join(here, 'update.py')], check=True)
-print(f'\nThe example is in {DEST}. You are P0001. Next: docs/GETTING_STARTED.md, step 4.')
+print(f'\nThe example is in {DEST}. The archive owner is P0001. Next: AGENTS.md, step 3.')

@@ -1,5 +1,7 @@
 # The ancestor map
 
+**If this is your archive,** tell your agent when a village is missing or in the wrong place: *"The map doesn't know Hallstatt. Add it."* The rest of this page is for the agent.
+
 For any person, the map draws one line per ancestor: from birthplace, to where the child in the line was born, to place of death. It uses the birth and death places you already recorded.
 
 ## Writing places so the map finds them
@@ -13,7 +15,7 @@ It knows most US, Canadian and European towns, larger towns everywhere else, US 
 
 ## Adding a village
 
-1. Find its latitude and longitude, for example on [OpenStreetMap](https://www.openstreetmap.org/) (right-click, **Show address**).
+1. Find its latitude and longitude, for example on [OpenStreetMap](https://www.openstreetmap.org/).
 2. Add a line to `tools/map_source/places_by_hand.txt`. The top of that file explains the codes:
 
    ```
