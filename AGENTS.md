@@ -85,11 +85,13 @@ Each entry is one fact about one or more people. The timelines on the site are m
 1. Take the next number from `python3 tools/next_id.py`. Copy `templates/source.yaml` to `data/sources/S####.yaml`. One record, one file.
 2. Transcribe first and interpret second. Put the record's own words in `as_recorded`, even when they are wrong, and mark doubtful readings, `[Trevenna?]`. Say how sure you are in `confidence`.
 3. Save the image as `media/S####-short-name.jpg`.
-4. Update the story in `people/`, with the source after each claim, `[S0002]`. Don't write a timeline; the site adds it.
+4. Update the story in `people/`, with the source after each claim, `[S0002]`. Don't write a timeline; the site adds it. Follow [the story guide](docs/STORY_GUIDE.md).
 5. Run `python3 tools/update.py`, commit, `git pull --rebase` and push. If the site is online, that publishes it.
 6. Tell them what the record says, what it changes, and what you couldn't read.
 
 **When they ask you to find someone:** work through the open question in `questions/` or start one. Try the free records first, and log every page you open, including those with nothing. Show them the evidence before you attach new parents. Search sites in the browser they are signed in to, at a person's pace, and within each site's terms.
+
+**When they ask for someone's story:** follow [docs/STORY_GUIDE.md](docs/STORY_GUIDE.md). For a longer piece about a family line, a move or a place, use [articles/STYLE.md](articles/STYLE.md).
 
 **When they ask to put the site online:** follow [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 

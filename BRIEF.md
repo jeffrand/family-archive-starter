@@ -13,7 +13,7 @@ Build a documented family history in which every conclusion cites a source. Begi
 | `data/people/P####.yaml` | Who a person is: names, sex, living or not. Birth, death and burial conclusions only when needed |
 | `data/families/F####.yaml` | Husband, wife, children, marriage. **The only place family links live** |
 | `data/sources/S####.yaml` | One record: citation, link, and its `assertions:`, which hold every fact it gives |
-| `people/P####-slug.md` | The person's story. No timeline table, no `---` block at the top |
+| `people/P####-slug.md` | The person's story: see [docs/STORY_GUIDE.md](docs/STORY_GUIDE.md). No timeline table, no `---` block at the top |
 | `sources/S####-slug.md` | Optional: a long transcription, or how far to trust the record |
 | `questions/Q####-slug.md` | An open problem: what was tried, what would settle it |
 | `proofs/PR####-slug.md` | A written argument, where a conclusion needed one |

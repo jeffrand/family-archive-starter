@@ -60,6 +60,7 @@ For your agent, which finds them by itself:
 | --- | --- |
 | [AGENTS.md](AGENTS.md) | Setting up an archive, and everyday work |
 | [Brief](BRIEF.md) | The rules in short |
+| [Story guide](docs/STORY_GUIDE.md) | Writing a person's life story |
 | [Deployment](docs/DEPLOYMENT.md) | Putting the site online and adding a login |
 | [Data format](data/SCHEMA.md) | Every field in the data files |
 | [Tools](docs/TOOLS.md) | Every command |
