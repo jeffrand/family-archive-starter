@@ -106,6 +106,9 @@ class ToolsTest(unittest.TestCase):
         self.assertEqual(data['people']['P0001']['parents'], ['P0002', 'P0003'])
         self.assertIn('1894-03-14', data['people']['P0008']['birth'])
 
+    def test_names_link_to_people(self):
+        self.assertIn('#/person/P0009\\">Margaret Doyle', self.site()[0])
+
     def test_exports(self):
         self.run_tool('export.py')
         with open(os.path.join(self.dir, 'exports', 'family.ged'), encoding='utf-8') as fh:

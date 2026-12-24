@@ -292,7 +292,7 @@ class Linker:
         if u.startswith('media/'):
             return self.media_base + u[len('media/'):]
         if not u.startswith(('http://', 'https://', 'mailto:', '#')):
-            m = re.match(r'^(?:\.\./)?(?:[a-z]+/)?(PR\d{4}|[PFSQ]\d{4})(?:-[^/#]+)?\.md(?:#.*)?$', u)
+            m = re.match(r'^(?:\.\./)?(?:[a-z]+/)?(PR\d{4}|[PFSQ]\d{4})(?:(?:-[^/#]+)?\.md(?:#.*)?)?$', u)
             if m and m.group(1) in self.ids:
                 rid = m.group(1)
                 return f'#/{self._kind(rid)}/{rid}'
