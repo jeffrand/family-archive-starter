@@ -6,6 +6,8 @@ You don't need one. Everything here works by hand.
 
 ## Starting from what you know
 
+First, [open accounts at Ancestry (paid), FamilySearch and WikiTree](../README.md#to-do-first-open-three-accounts), and sign in to them in your browser.
+
 The easiest way to begin is to point your agent at the starter repository and tell it, briefly, what you know about your family. Copy this and put in your own details:
 
 > Set up a family archive for me from https://github.com/jeffrand/family-archive-starter. Read its AGENTS.md first, and keep my copy private.

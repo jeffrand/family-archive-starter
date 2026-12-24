@@ -4,6 +4,16 @@ A home for your family history that keeps the proof next to the story. You recor
 
 It arrives with an invented family, the Alders and Penroses, so you can see everything working before you type a word.
 
+## To do first: open three accounts
+
+This is where most of the records are, so do it before you start.
+
+- [ ] **[Ancestry](https://www.ancestry.com/c/allproducts): sign up for a paid membership.** A free account can't open most of the records. U.S. Discovery covers American records; choose World Explorer if your family's records are in other countries too. Memberships and free trials renew by themselves until you cancel, so note the date.
+- [ ] **[FamilySearch](https://www.familysearch.org/en/help/helpcenter/article/how-do-i-create-a-free-familysearch-account): create a free account.** You need it to look at record images.
+- [ ] **[WikiTree](https://www.wikitree.com/index.php?title=Special%3AUserlogin&type=signup): create a free account.** It is one shared family tree. Use it to find clues and the sources behind them, and look for the record itself before you rely on it.
+
+Sign in to all three in your own browser. Never give your passwords to an agent or save them in this repository.
+
 ## The easiest way to start
 
 Point your AI agent at this repository, and give it a brief account of the family history you know. With [Claude Code](https://claude.com/product/claude-code), or any agent that can run commands and edit files, it can be as short as this:

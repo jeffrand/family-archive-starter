@@ -6,6 +6,8 @@ The working rules are in [CLAUDE.md](CLAUDE.md), [BRIEF.md](BRIEF.md) and [data/
 
 Use this when someone points you at the starter and tells you about their family.
 
+Begin by asking whether they have a paid Ancestry membership and free accounts at FamilySearch and WikiTree. If any is missing, point them to [the to-do list in the README](README.md#to-do-first-open-three-accounts). They sign up, pay and sign in themselves; never ask for a password. Don't wait for the accounts: every step below works without them.
+
 1. **Make a private copy first.** Never put family details in the public starter, or in a fork of it, because forks of a public repository are public. If you are already in the person's own private copy, go to step 2. Otherwise clone the starter and cut its link to the original:
 
    ```sh

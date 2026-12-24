@@ -2,6 +2,8 @@
 
 **The easiest way to start is to let an AI agent do this page for you.** Point it at the starter repository and give it a brief account of the family history you know, especially dates of birth and the places where people were born. There is [an example to copy](../README.md#the-easiest-way-to-start).
 
+Either way, first [open accounts at Ancestry (paid), FamilySearch and WikiTree](../README.md#to-do-first-open-three-accounts).
+
 The rest of this page is the same setup by hand. By the end you will have your own archive with a few people, one real record, and a site you can open. Allow an evening.
 
 ## 1. Get your own private copy
