@@ -1,8 +1,8 @@
 # Getting started
 
-By the end of this page you will have your own archive with a few people, one real record, and a site you can open. Allow an evening.
+**The easiest way to start is to let an AI agent do this page for you.** Point it at the starter repository and give it a brief account of the family history you know, especially dates of birth and the places where people were born. There is [an example to copy](../README.md#the-easiest-way-to-start).
 
-If Git and the command line are new to you, an AI assistant such as Claude Code can do every step here for you: see [Working with an AI assistant](AI_ASSISTANT.md).
+The rest of this page is the same setup by hand. By the end you will have your own archive with a few people, one real record, and a site you can open. Allow an evening.
 
 ## 1. Get your own private copy
 

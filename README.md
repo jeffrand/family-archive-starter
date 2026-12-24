@@ -4,6 +4,22 @@ A home for your family history that keeps the proof next to the story. You recor
 
 It arrives with an invented family, the Alders and Penroses, so you can see everything working before you type a word.
 
+## The easiest way to start
+
+Point your AI agent at this repository, and give it a brief account of the family history you know. With [Claude Code](https://claude.com/product/claude-code), or any agent that can run commands and edit files, it can be as short as this:
+
+> Set up a family archive for me from https://github.com/jeffrand/family-archive-starter. Read its AGENTS.md first, and keep my copy private.
+>
+> Here is what I know. I'm Jane Doe, born 4 May 1980 in Dayton, Ohio. My father, John Doe, was born in 1952 in Toledo. My mother, Mary Roe, was born about 1955 in Cork, Ireland, and died in 2019. Dad's father was Walter Doe, a railway man, born around 1920, maybe in Pennsylvania. Mom's parents came over from Cork in the 1950s. I don't know their first names.
+
+**Dates of birth and the places where people were born help most.** They are what tells your grandfather apart from everyone else with his name. After those, give full names, women's surnames before marriage, and dates and places of marriage and death. Go back as far as you can, and don't worry about gaps: "about 1920" and "maybe Pennsylvania" are useful. Say which parts you are unsure of.
+
+The agent makes your private copy, puts the invented family aside, records what you told it as family knowledge, builds your site, and suggests which records to look for first. [Working with an AI assistant](docs/AI_ASSISTANT.md) covers what to ask for next.
+
+Prefer to do it by hand? Carry on below.
+
+## Keep your copy private
+
 **This starter is public. Your copy should not be.** Choose **Use this template**, then **Create a new repository**, and pick **Private**. Don't fork it: a fork of a public repository is public too, and so is everything you add to it.
 
 ## See it in five minutes
@@ -31,13 +47,13 @@ This moves the invented family to `examples/` and makes you person `P0001`. Then
 
 | Read this | When |
 | --- | --- |
-| [Getting started](docs/GETTING_STARTED.md) | First. Your own copy, your first people, your first record |
+| [Getting started](docs/GETTING_STARTED.md) | You are setting up by hand. Your own copy, your first people, your first record |
 | [Deployment](docs/DEPLOYMENT.md) | You want the site online, with or without a login |
 | [Privacy](docs/PRIVACY.md) | **Before you put anything online.** How living people are handled |
 | [Methodology](METHODOLOGY.md) | You want to know how a fact gets in, and how sure "proven" is |
 | [Data format](data/SCHEMA.md) | You are writing or editing the data files |
 | [Tools](docs/TOOLS.md) | You need a command |
-| [Working with an AI assistant](docs/AI_ASSISTANT.md) | You want Claude or another assistant to do some of the research |
+| [Working with an AI assistant](docs/AI_ASSISTANT.md) | You are starting with an agent, or want one to do some of the research |
 | [The map](docs/MAP.md) | A village is missing from the map or in the wrong place |
 | [How it works](docs/ARCHITECTURE.md) | You want to change the website or the code |
 | [Troubleshooting](docs/TROUBLESHOOTING.md) | Something went wrong |
@@ -56,7 +72,7 @@ This moves the invented family to `examples/` and makes you person `P0001`. Then
 | `media/` | Record images; portraits and photos go in `media/photos/` |
 | `log/` | Every page and collection searched, including those that held nothing |
 | `RESEARCH_QUEUE.md`, `RECORDS_REQUESTS.md` | What to work on next, and what to ask an archive for |
-| `BRIEF.md`, `CLAUDE.md` | The short version of the rules, for a helper or an AI assistant |
+| `BRIEF.md`, `CLAUDE.md`, `AGENTS.md` | The short version of the rules, for a helper or an AI assistant |
 | `templates/` | Blank forms to copy |
 | `tools/`, `tests/` | The programs, and the tests that check them |
 | `BURIALS.md`, `MEDIA.md`, `PAGES.md`, `articles/STATUS.md` | Lists made by the tools. Don't edit them by hand |
