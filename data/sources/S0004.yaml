@@ -1,0 +1,20 @@
+id: S0004
+created: '2026-01-15T12:00:00Z'
+updated: '2026-01-15T12:00:00Z'
+title: 1920 United States census, Henry Alder, Cleveland
+type: original (census image)
+information: primary (residence, occupation); undetermined (age)
+evidence: direct
+repository: Invented for this example
+citation: 1920 U.S. census, Cuyahoga County, Ohio, Cleveland, sheet 7A, Henry Alder, boarder (invented
+  example record)
+url: https://example.org/records/census-1920-alder
+assertions:
+- id: S0004-A01
+  persons: [P0008]
+  type: census
+  date: '1920-01-09'
+  place: Cleveland, Cuyahoga County, Ohio
+  value: Boarding on Hough Avenue, a toolmaker at a machine works
+  as_recorded: Henry Alder, boarder, 25, single, b. England, immigrated 1912, alien, toolmaker
+  confidence: proven

@@ -1,0 +1,38 @@
+id: S0001
+created: '2026-01-15T12:00:00Z'
+updated: '2026-01-15T12:00:00Z'
+title: Interview with Nora Alder, 10 January 2026
+type: family knowledge
+information: secondary (told from memory)
+evidence: direct
+repository: Invented for this example
+citation: Nora Alder, conversation about her family, 10 January 2026 (invented example record)
+assertions:
+- id: S0001-A01
+  persons: [P0001]
+  type: birth
+  date: '1986-08-19'
+  place: Columbus, Franklin County, Ohio
+  value: Born
+  confidence: family-knowledge
+- id: S0001-A02
+  persons: [P0001]
+  type: occupation
+  date: 2010-2026
+  place: Columbus, Franklin County, Ohio
+  value: Landscape architect
+  confidence: family-knowledge
+- id: S0001-A03
+  persons: [P0002]
+  type: birth
+  date: '1955-02-11'
+  place: Cleveland, Cuyahoga County, Ohio
+  value: Born
+  confidence: family-knowledge
+- id: S0001-A04
+  persons: [P0002]
+  type: occupation
+  date: 1978-2017
+  place: Cleveland, Cuyahoga County, Ohio
+  value: High school physics teacher
+  confidence: family-knowledge

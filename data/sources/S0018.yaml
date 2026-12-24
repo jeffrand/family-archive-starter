@@ -1,0 +1,20 @@
+id: S0018
+created: '2026-01-15T12:00:00Z'
+updated: '2026-01-15T12:00:00Z'
+title: 'Family story: the Alders came from Halifax'
+type: family knowledge
+information: secondary (told from memory)
+evidence: direct
+repository: Invented for this example
+citation: Daniel Alder, remembered by Nora Alder, 10 January 2026 (invented example record)
+link_status: open
+open_reason: A Leeds or Halifax marriage certificate for Joseph Alder and Hannah Firth, about 1885 to
+  1894, should name his birthplace or his father.
+assertions:
+- id: S0018-A01
+  persons: [P0012]
+  type: residence
+  date: before 1890
+  place: Halifax, Yorkshire, England
+  value: Family memory says he was a Halifax man
+  confidence: family-knowledge

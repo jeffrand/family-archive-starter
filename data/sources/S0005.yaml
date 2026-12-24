@@ -1,0 +1,37 @@
+id: S0005
+created: '2026-01-15T12:00:00Z'
+updated: '2026-01-15T12:00:00Z'
+title: Ohio marriage record, Henry Alder and Margaret Doyle, 1921
+type: original (register image)
+information: primary (marriage); secondary (birthplaces)
+evidence: direct
+repository: Invented for this example
+citation: Cuyahoga County, Ohio, marriage records, vol. 118, p. 203, Alder-Doyle, 7 May 1921 (invented
+  example record)
+url: https://example.org/records/marriage-1921-alder-doyle
+assertions:
+- id: S0005-A01
+  persons: [P0008, P0009]
+  type: marriage
+  date: '1921-05-07'
+  place: Cleveland, Cuyahoga County, Ohio
+  value: Henry Alder and Margaret Doyle married
+  as_recorded: 'Henry Alder, 27, toolmaker, b. Leeds, England; Margaret Doyle, 21, seamstress, b. Co.
+    Cork, Ireland; her parents: blank'
+  confidence: proven
+- id: S0005-A02
+  persons: [P0009]
+  type: birth
+  date: abt 1899
+  place: County Cork, Ireland
+  value: Born
+  as_recorded: aged 21, b. Co. Cork
+  confidence: probable
+  confidence_note: calculated from her age at marriage
+- id: S0005-A03
+  persons: [P0009]
+  type: occupation
+  date: '1921'
+  place: Cleveland, Cuyahoga County, Ohio
+  value: Seamstress
+  confidence: proven

@@ -1,0 +1,10 @@
+id: F0004
+husband: P0008
+wife: P0009
+children: [P0004]
+children_unlinked: [Rose (b. 1923)]
+marriage:
+  date: '1921-05-07'
+  place: Cleveland, Cuyahoga County, Ohio
+  sources: [S0005]
+sources: [S0005, S0007, S0008]

@@ -1,0 +1,24 @@
+# Settings for this archive. Everything you need to change to make it yours is here.
+# After editing, run:  python3 tools/build_site.py
+
+# Name shown at the top of the website and in browser tabs.
+site_name: Family Archive
+
+# Short line under the name. Your main surnames work well.
+tagline: Alder · Penrose · and kin
+
+# The person the tree and map open on until a visitor picks themselves (a P id).
+start_person: P0001
+
+# Address of your GitHub repository, for example https://github.com/you/family-archive
+# With it, every page links to its data file. Leave empty to leave those links out.
+repo_url: ''
+
+# How living people appear on the website built by tools/build_public.sh. See docs/PRIVACY.md.
+#   hide     living and possibly living people are left out; a box reading "Living person" keeps the tree joined
+#   limited  everyone is shown, but living people's exact birth dates and recent street addresses are withheld
+#   full     everything is shown (only sensible behind a login)
+website_living_people: hide
+
+# true while the invented example family is in the archive. tools/start_fresh.py turns it off.
+example_data: true

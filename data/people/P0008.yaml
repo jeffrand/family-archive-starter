@@ -1,0 +1,20 @@
+id: P0008
+created: '2026-01-15T12:00:00Z'
+updated: '2026-01-15T12:00:00Z'
+given: Henry
+surname: Alder
+sex: M
+living: false
+occupation: Toolmaker
+birth:
+  date: '1894-03-14'
+  place: Leeds, Yorkshire, England
+  confidence: proven
+  sources: [S0002, S0010, S0015]
+  proof: PR0001
+  note: His 1927 citizenship papers say 1895.
+burial:
+  cemetery: Lakeview Example Cemetery
+  place: Cleveland, Cuyahoga County, Ohio
+  note: Section 4, lot 112
+  sources: [S0010]

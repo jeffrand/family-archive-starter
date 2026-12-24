@@ -1,0 +1,9 @@
+id: F0002
+husband: P0004
+wife: P0005
+children: [P0014, P0002]
+marriage:
+  date: '1950'
+  place: Buffalo, Erie County, New York
+  sources: [S0009]
+sources: [S0009]

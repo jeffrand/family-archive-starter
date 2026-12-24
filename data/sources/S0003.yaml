@@ -1,0 +1,20 @@
+id: S0003
+created: '2026-01-15T12:00:00Z'
+updated: '2026-01-15T12:00:00Z'
+title: New York passenger list, Henry Alder, 1912
+type: original (manifest image)
+information: primary
+evidence: direct
+repository: Invented for this example
+citation: New York, passenger lists, S.S. Example, arriving 22 April 1912, line 14, Henry Alder (invented
+  example record)
+url: https://example.org/records/ny-arrival-1912-alder
+assertions:
+- id: S0003-A01
+  persons: [P0008]
+  type: immigration
+  date: '1912-04-22'
+  place: New York, New York
+  value: Landed from Liverpool, aged 18, bound for his uncle in Cleveland
+  as_recorded: Henry Alder, 18, laborer, b. Leeds; $30; to uncle Geo. Firth, Cleveland, O.
+  confidence: proven

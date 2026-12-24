@@ -1,0 +1,23 @@
+name: Check the archive
+# Runs on every push and pull request. It changes nothing: it only tells you if something is broken.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: pip install -r requirements.txt
+      - name: Check every record
+        run: python3 tools/check_archive.py
+      - name: Test the tools
+        run: python3 -m unittest discover -s tests
+      - name: Build the website
+        run: sh tools/build_public.sh

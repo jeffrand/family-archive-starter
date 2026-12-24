@@ -1,0 +1,52 @@
+id: S0011
+created: '2026-01-15T12:00:00Z'
+updated: '2026-01-15T12:00:00Z'
+title: Obituary of Ruth (Penrose) Alder, 2019
+type: authored (newspaper obituary)
+information: secondary
+evidence: direct
+repository: Invented for this example
+citation: '"Ruth Penrose Alder," The Example Dealer (Cleveland, Ohio), 14 May 2019, p. A9 (invented example
+  record)'
+url: https://example.org/records/obituary-2019-penrose
+assertions:
+- id: S0011-A01
+  persons: [P0003]
+  type: birth
+  date: '1957-04-02'
+  place: Butte, Silver Bow County, Montana
+  value: Born, daughter of Thomas and Inga Penrose
+  as_recorded: born April 2, 1957, in Butte, to Thomas and Inga (Lindqvist) Penrose
+  confidence: proven
+- id: S0011-A02
+  persons: [P0003]
+  type: death
+  date: '2019-05-10'
+  place: Cleveland, Cuyahoga County, Ohio
+  value: Died, aged 62
+  as_recorded: died May 10
+  confidence: proven
+- id: S0011-A03
+  persons: [P0003, P0002]
+  type: marriage
+  date: '1981-06-20'
+  place: Cleveland, Cuyahoga County, Ohio
+  value: Ruth Penrose and Daniel Alder married
+  as_recorded: married Daniel Alder June 20, 1981
+  confidence: proven
+- id: S0011-A04
+  persons: [P0003]
+  type: occupation
+  date: 1984-2016
+  place: Cleveland, Cuyahoga County, Ohio
+  value: Librarian; ran the summer reading program for 22 years
+  as_recorded: a librarian for 32 years
+  confidence: proven
+- id: S0011-A05
+  persons: [P0006, P0007]
+  type: family
+  date: '1957-04-02'
+  place: Butte, Silver Bow County, Montana
+  value: Daughter Ruth born
+  as_recorded: to Thomas and Inga (Lindqvist) Penrose
+  confidence: proven

@@ -1,0 +1,35 @@
+id: S0016
+created: '2026-01-15T12:00:00Z'
+updated: '2026-01-15T12:00:00Z'
+title: Minnesota marriage certificate, Thomas Penrose and Inga Lindqvist, 1950
+type: original (certificate image)
+information: primary (marriage); secondary (birth)
+evidence: direct
+repository: Invented for this example
+citation: St. Louis County, Minnesota, marriage certificate 1950-2231, Penrose-Lindqvist (invented example
+  record)
+url: https://example.org/records/marriage-1950-penrose-lindqvist
+assertions:
+- id: S0016-A01
+  persons: [P0006, P0007]
+  type: marriage
+  date: '1950-09-02'
+  place: Duluth, St. Louis County, Minnesota
+  value: Thomas Penrose and Inga Lindqvist married
+  as_recorded: Thomas Penrose, dispatcher, of Butte; Inga Lindqvist, 22, of Duluth
+  confidence: proven
+- id: S0016-A02
+  persons: [P0007]
+  type: birth
+  date: abt 1928
+  place: Duluth, St. Louis County, Minnesota
+  value: Born
+  as_recorded: Inga Lindqvist, 22, of Duluth
+  confidence: probable
+- id: S0016-A03
+  persons: [P0006]
+  type: occupation
+  date: '1950'
+  place: Butte, Silver Bow County, Montana
+  value: Railroad dispatcher
+  confidence: proven

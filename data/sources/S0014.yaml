@@ -1,0 +1,44 @@
+id: S0014
+created: '2026-01-15T12:00:00Z'
+updated: '2026-01-15T12:00:00Z'
+title: 1930 United States census, John Penrose household, Butte
+type: original (census image)
+information: primary (residence); secondary (birth)
+evidence: direct
+repository: Invented for this example
+citation: 1930 U.S. census, Silver Bow County, Montana, Butte, sheet 3B, household of John Penrose (invented
+  example record)
+url: https://example.org/records/census-1930-penrose
+assertions:
+- id: S0014-A01
+  persons: [P0010]
+  type: census
+  date: '1930-04-08'
+  place: Butte, Silver Bow County, Montana
+  value: Head of household, a copper miner
+  as_recorded: John Penrose, 40, miner, copper mine, b. England
+  confidence: proven
+- id: S0014-A02
+  persons: [P0011]
+  type: census
+  date: '1930-04-08'
+  place: Butte, Silver Bow County, Montana
+  value: Living with her husband and son
+  as_recorded: Edith, wife, 37, b. England
+  confidence: proven
+- id: S0014-A03
+  persons: [P0006]
+  type: census
+  date: '1930-04-08'
+  place: Butte, Silver Bow County, Montana
+  value: Living with his parents
+  as_recorded: Thomas, son, 5, b. Montana
+  confidence: proven
+- id: S0014-A04
+  persons: [P0006]
+  type: birth
+  date: abt 1924
+  place: Butte, Silver Bow County, Montana
+  value: Born
+  as_recorded: Thomas, son, 5
+  confidence: probable

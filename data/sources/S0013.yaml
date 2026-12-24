@@ -1,0 +1,28 @@
+id: S0013
+created: '2026-01-15T12:00:00Z'
+updated: '2026-01-15T12:00:00Z'
+title: Montana marriage record, John Penrose and Edith Trevena, 1915
+type: original (register image)
+information: primary (marriage); secondary (birth)
+evidence: direct
+repository: Invented for this example
+citation: Silver Bow County, Montana, marriage register 9, no. 4410, Penrose-Trevena, 16 October 1915
+  (invented example record)
+url: https://example.org/records/marriage-1915-penrose-trevena
+assertions:
+- id: S0013-A01
+  persons: [P0010, P0011]
+  type: marriage
+  date: '1915-10-16'
+  place: Butte, Silver Bow County, Montana
+  value: John Penrose and Edith Trevena married
+  as_recorded: John Penrose, 25, miner, b. Camborne, Cornwall; Edith Trevena, 22, b. Redruth, Cornwall
+  confidence: proven
+- id: S0013-A02
+  persons: [P0011]
+  type: birth
+  date: abt 1893
+  place: Redruth, Cornwall, England
+  value: Born
+  as_recorded: 22, b. Redruth
+  confidence: probable

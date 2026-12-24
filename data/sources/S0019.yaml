@@ -1,0 +1,51 @@
+id: S0019
+created: '2026-01-15T12:00:00Z'
+updated: '2026-01-15T12:00:00Z'
+title: Penrose Bible, page of deaths
+type: original (handwritten page)
+information: primary (deaths)
+evidence: direct
+repository: Invented for this example
+citation: Penrose Bible, handwritten page of deaths, in private hands (invented example record)
+url: https://example.org/records/penrose-bible-deaths
+assertions:
+- id: S0019-A01
+  persons: [P0006]
+  type: death
+  date: '2003-01-17'
+  place: Butte, Silver Bow County, Montana
+  value: Died
+  as_recorded: Dad, Jan. 17, 2003
+  confidence: proven
+- id: S0019-A02
+  persons: [P0007]
+  type: death
+  date: '2015-11-29'
+  place: Butte, Silver Bow County, Montana
+  value: Died
+  as_recorded: Mother, Nov. 29, 2015
+  confidence: proven
+- id: S0019-A03
+  persons: [P0010]
+  type: death
+  date: '1952'
+  place: Butte, Silver Bow County, Montana
+  value: Died
+  as_recorded: Grandad Penrose 1952
+  confidence: proven
+- id: S0019-A04
+  persons: [P0011]
+  type: death
+  date: '1970'
+  place: Butte, Silver Bow County, Montana
+  value: Died
+  as_recorded: Grandma Edith 1970
+  confidence: proven
+- id: S0019-A05
+  persons: [P0005]
+  type: death
+  date: '2011'
+  place: Cleveland, Cuyahoga County, Ohio
+  value: Died
+  as_recorded: Elsie Alder 2011
+  confidence: proven

@@ -1,0 +1,5 @@
+id: F0006
+husband: P0012
+wife: P0013
+children: [P0008]
+sources: [S0002, S0015]

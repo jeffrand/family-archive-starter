@@ -1,0 +1,59 @@
+id: S0009
+created: '2026-01-15T12:00:00Z'
+updated: '2026-01-15T12:00:00Z'
+title: Obituary of Walter Alder, 1998
+type: authored (newspaper obituary)
+information: secondary
+evidence: direct
+repository: Invented for this example
+citation: '"Walter Alder," The Example Dealer (Cleveland, Ohio), 6 October 1998, p. B7 (invented example
+  record)'
+url: https://example.org/records/obituary-1998-alder
+assertions:
+- id: S0009-A01
+  persons: [P0004]
+  type: death
+  date: '1998-10-03'
+  place: Cleveland, Cuyahoga County, Ohio
+  value: Died, aged 72
+  as_recorded: Walter Alder, 72, retired machinist, died Oct. 3
+  confidence: proven
+- id: S0009-A02
+  persons: [P0004]
+  type: military
+  date: 1944-1946
+  value: Served in the U.S. Navy as a fireman first class
+  as_recorded: Navy veteran, 1944-46
+  confidence: proven
+- id: S0009-A03
+  persons: [P0004, P0005]
+  type: marriage
+  date: '1950'
+  place: Buffalo, Erie County, New York
+  value: Walter Alder and Elsie Marchetti married
+  as_recorded: husband of 48 years of Elsie (nee Marchetti)
+  confidence: probable
+- id: S0009-A04
+  persons: [P0005]
+  type: birth
+  date: abt 1929
+  place: Buffalo, Erie County, New York
+  value: Born
+  as_recorded: his bride, a Buffalo girl of 21
+  confidence: probable
+- id: S0009-A05
+  persons: [P0014]
+  type: birth
+  date: '1952'
+  place: Cleveland, Cuyahoga County, Ohio
+  value: Born
+  as_recorded: father of June
+  confidence: probable
+- id: S0009-A06
+  persons: [P0005, P0014, P0002]
+  type: family
+  date: '1998-10-03'
+  place: Cleveland, Cuyahoga County, Ohio
+  value: Named as surviving family of Walter Alder
+  as_recorded: survived by wife Elsie, daughter June and son Daniel (Ruth)
+  confidence: proven

@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__SITE_NAME__</title>
+<meta name="robots" content="noindex">
+<style>
+:root{
+  --bg:#f6f6f6; --paper:#fff; --ink:#202122; --muted:#54595d; --line:#a2a9b1; --line2:#c8ccd1;
+  --link:#3366cc; --link-v:#6b4ba1; --box:#f8f9fa; --accent:#36c;
+  --m:#dbe7fb; --m-b:#7b9ddf; --f:#fbe0e8; --f-b:#d98aa4; --u:#ececec; --u-b:#aaa;
+  --serif:"Linux Libertine","Georgia","Times",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.6}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline}
+a.ext::after{content:"↗";font-size:.75em;margin-left:2px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:176px 1fr;min-height:100vh}
+nav.side{padding:18px 14px;font-size:14px;position:sticky;top:0;height:100vh;overflow:auto}
+nav.side .logo{font-family:var(--serif);font-size:20px;line-height:1.2;margin:0 0 18px;color:var(--ink)}
+nav.side .logo small{display:block;font-family:var(--sans);font-size:11px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-top:4px}
+nav.side h4{font-size:12px;color:var(--muted);font-weight:normal;margin:16px 0 4px;border-bottom:1px solid var(--line2)}
+nav.side a{display:block;padding:2px 0}
+main{background:var(--paper);border-left:1px solid var(--line2);min-width:0}
+header.top{display:flex;align-items:center;gap:12px;padding:10px 24px;border-bottom:1px solid var(--line2);position:sticky;top:0;background:var(--paper);z-index:20}
+header.top .tabs{display:flex;gap:2px;font-size:14px}
+header.top .tabs a{padding:4px 10px;border-bottom:2px solid transparent;color:var(--ink)}
+header.top .tabs a.on{border-color:var(--accent);color:var(--accent)}
+.searchbox{margin-left:auto;position:relative}
+.searchbox input{width:300px;max-width:42vw;padding:6px 10px;border:1px solid var(--line);border-radius:2px;font:inherit}
+.sugg{position:absolute;top:100%;right:0;left:0;background:#fff;border:1px solid var(--line);z-index:30;max-height:360px;overflow:auto;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.sugg a{display:block;padding:5px 10px;color:var(--ink);border-bottom:1px solid #eee}
+.sugg a.hl,.sugg a:hover{background:#eaf3ff;text-decoration:none}
+.sugg small{color:var(--muted)}
+mark{background:#fde68a;color:inherit;padding:0 1px;border-radius:2px}
+.sres{margin:0 0 14px}
+sup.cite{font-size:.72em;line-height:0;margin-left:1px}
+sup.cite a{white-space:nowrap}
+sup.cite.fam a{color:#6b4ba1}
+.badge.b-type{background:#eef3fb;color:#2a4b8d;border:1px solid #c5d3ec}
+ul.artlist{list-style:none;padding-left:0}
+ul.artlist li{margin:0 0 12px}
+.artsum{font-size:13.5px;color:#444}
+.artlead{font-size:17px;line-height:1.55;color:#222}
+.article-body{max-width:46em;font-size:15.5px;line-height:1.65}
+.article-body h2{margin-top:1.6em}
+.who{display:flex;flex-direction:column;gap:2px;max-height:340px;overflow:auto;border:1px solid var(--line2);background:#fff;padding:4px}
+.who button{all:unset;cursor:pointer;padding:5px 8px;border-radius:3px}
+.who button:hover,.who button:focus{background:#eaf3ff}
+.chain{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.chain .step{border:1px solid var(--line2);background:var(--box);border-radius:4px;padding:6px 10px}
+.chain .arrow{color:var(--muted);font-size:12.5px;padding-left:12px}
+.relcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+
+.sres .snip{font-size:13.5px;color:#333;line-height:1.5}
+.content{padding:18px 28px 48px;max-width:1180px}
+h1.title{font-family:var(--serif);font-weight:normal;font-size:30px;line-height:1.25;margin:4px 0 2px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.subtitle{color:var(--muted);font-size:13px;margin:4px 0 14px}
+h2{font-family:var(--serif);font-weight:normal;font-size:23px;border-bottom:1px solid var(--line);margin:26px 0 8px;padding-bottom:2px;clear:none}
+h3{font-size:17px;margin:18px 0 6px}
+p{margin:.45em 0 .7em}
+.muted{color:var(--muted)}
+.infobox{float:right;clear:right;width:310px;margin:0 0 16px 22px;border:1px solid var(--line);background:var(--box);font-size:13.5px;line-height:1.45;padding:4px}
+.infobox .ibt{text-align:center;font-weight:bold;font-size:16px;padding:6px 4px 4px}
+.infobox .ibhead{text-align:center;background:#dde5f5;font-weight:bold;padding:3px;margin:6px 0 2px}
+.infobox table{width:100%;border-collapse:collapse}
+.infobox th{text-align:left;vertical-align:top;padding:3px 6px;width:34%;font-weight:bold}
+.infobox td{vertical-align:top;padding:3px 6px}
+.infobox .portrait{min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--serif);font-size:42px;color:#fff;margin:4px}
+.infobox .portrait.has-img{background:none!important;padding:4px 0}
+.infobox .portrait img{max-width:100%;max-height:260px;object-fit:contain;border:1px solid #c8ccd1;border-radius:3px;display:block}
+.infobox .portrait .pcap{font-family:var(--sans);font-size:12px;color:#54595d;text-align:center;margin-top:4px;line-height:1.3}
+.toc{display:inline-block;border:1px solid var(--line);background:var(--box);padding:8px 16px 8px 12px;font-size:13.5px;margin:8px 0 6px}
+.toc b{display:block;text-align:center;margin-bottom:4px}
+.toc ol{margin:0;padding-left:20px}
+.leadsent{font-size:15.5px}
+.tablewrap{overflow-x:auto;margin:8px 0 14px}
+table.wikitable{border-collapse:collapse;font-size:13.5px;background:var(--box);width:100%}
+table.wikitable th,table.wikitable td{border:1px solid var(--line);padding:4px 8px;vertical-align:top;text-align:left}
+table.wikitable th{background:#eaecf0}
+table.wikitable tr:hover td{background:#f1f4fa}
+.nowrap{white-space:nowrap}
+.badge{display:inline-block;font-size:11px;padding:0 6px;border-radius:9px;border:1px solid;white-space:nowrap;line-height:1.6}
+.b-proven{background:#e3f4e6;border-color:#7cbf8a;color:#14532d}
+.b-probable{background:#fff6dc;border-color:#e2bf5a;color:#6b4e00}
+.b-family{background:#efe7fb;border-color:#a88cd8;color:#4a2e86}
+.b-conflict{background:#fde4e1;border-color:#e08b80;color:#7f1d1d}
+.b-other{background:#eee;border-color:#bbb;color:#444}
+.b-private{background:#333;border-color:#333;color:#fff}
+a.idref{font-size:.82em;padding:0 4px;border-radius:3px;background:#eef2fb;border:1px solid #d6def0;white-space:nowrap}
+a.idref.k-person{background:#f2eefb;border-color:#ddd3f0}
+.idref.missing{font-size:.82em;color:#a33}
+ol.refs{font-size:13.5px;padding-left:28px}
+ol.refs li{margin:4px 0}
+.navbox{border:1px solid var(--line);margin:22px 0 8px;font-size:13.5px;clear:both}
+.navbox .nbt{background:#ccf;text-align:center;font-weight:bold;padding:4px}
+.navbox table{width:100%;border-collapse:collapse}
+.navbox th{background:#ddf;text-align:right;padding:4px 10px;width:150px;white-space:nowrap;vertical-align:top}
+.navbox td{padding:4px 10px;border-top:1px solid #fff}
+.navbox tr:nth-child(even) td{background:#f7f7fb}
+.cats{border:1px solid var(--line);background:var(--box);padding:6px 10px;font-size:13px;margin-top:18px;clear:both}
+.cats a{margin-right:4px}
+.cats a+a::before{content:"| ";color:var(--muted)}
+.notice{border:1px solid #a2a9b1;border-left:6px solid #36c;background:#f8f9fa;padding:8px 12px;margin:8px 0 14px;font-size:13.5px}
+.notice.private{border-left-color:#333}
+.notice.warn{border-left-color:#e2bf5a}
+pre.transcription{white-space:pre-wrap;background:#fbfbf4;border:1px solid #e3e0c8;padding:12px 14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.8px;line-height:1.55}
+dl.meta{display:grid;grid-template-columns:150px 1fr;gap:3px 12px;font-size:14px;margin:6px 0}
+dl.meta dt{color:var(--muted)}
+dl.meta dd{margin:0;word-break:break-word}
+.cols{columns:3 220px;column-gap:28px}
+.cols div{break-inside:avoid;margin-bottom:10px}
+.cols h3{margin-top:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:10px 0}
+.card{border:1px solid var(--line2);border-radius:4px;padding:10px 12px;background:var(--box)}
+.card .big{font-size:26px;font-family:var(--serif)}
+.mainbox{border:1px solid var(--line2);background:#f5faff;padding:14px 18px;margin-bottom:16px}
+.mainbox h2{margin-top:4px}
+.filter{padding:6px 10px;border:1px solid var(--line);font:inherit;width:320px;max-width:100%;margin:6px 0 10px}
+table.list{border-collapse:collapse;width:100%;font-size:14px}
+table.list th{text-align:left;border-bottom:2px solid var(--line);padding:5px 8px;cursor:pointer;white-space:nowrap;user-select:none}
+table.list td{border-bottom:1px solid #eaecf0;padding:4px 8px;vertical-align:top}
+table.list tr:hover td{background:#f5f8ff}
+.btn{display:inline-block;border:1px solid var(--line);background:#f8f9fa;border-radius:2px;padding:3px 10px;font:inherit;font-size:13.5px;color:var(--ink);cursor:pointer}
+.btn:hover{background:#fff;text-decoration:none}
+.btn.on{background:#36c;color:#fff;border-color:#36c}
+/* tree */
+.treewrap{position:relative;border:1px solid var(--line2);background:#fbfbfd;border-radius:3px;overflow:hidden;touch-action:none}
+.treewrap svg{display:block;width:100%;height:100%;cursor:grab}
+.treewrap svg.drag{cursor:grabbing}
+.treebar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 8px;font-size:13.5px}
+.treebar .sep{width:1px;height:20px;background:var(--line2);margin:0 4px}
+.zoomctl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:4px}
+.zoomctl button{width:30px;height:30px;font-size:16px;padding:0}
+.legend{position:absolute;left:10px;bottom:8px;font-size:12px;color:var(--muted);background:rgba(255,255,255,.85);padding:2px 8px;border-radius:3px}
+g.node{cursor:pointer}
+g.node rect.bx{stroke-width:1.3}
+g.node.M rect.bx{fill:var(--m);stroke:var(--m-b)}
+g.node.F rect.bx{fill:var(--f);stroke:var(--f-b)}
+g.node.U rect.bx{fill:var(--u);stroke:var(--u-b)}
+g.node.focus rect.bx{stroke:#111;stroke-width:2.6}
+g.node:hover rect.bx{filter:brightness(1.04);stroke-width:2.2}
+g.node text{font-family:var(--sans);fill:#202122;pointer-events:none}
+g.node text.nm{font-size:13px;font-weight:600}
+g.node text.dt{font-size:11.5px;fill:#54595d}
+g.node text.sp{font-size:11px;fill:#54595d;font-style:italic}
+g.node .more{fill:#fff;stroke:#888}
+g.node .art{cursor:pointer}
+g.node .art:hover circle{fill:#36c}
+g.node .art:hover text{fill:#fff}
+path.ln{fill:none;stroke:#8a8f96;stroke-width:1.4}
+.tree-side{font-size:13.5px}
+.narrow-only{display:none}
+.menu-btn,.menu-close{display:none;background:none;border:1px solid var(--line);border-radius:3px;color:var(--ink);cursor:pointer;font-size:20px;line-height:1;padding:4px 9px}
+.menu-btn:hover,.menu-close:hover{background:var(--box)}
+.nav-backdrop{display:none}
+@media (max-width:860px){
+  .narrow-only{display:block}
+  .wide-only{display:none}
+  .layout{grid-template-columns:1fr}
+  .menu-btn{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+  .menu-close{display:inline-flex;align-items:center;justify-content:center;position:absolute;top:12px;right:12px;font-size:18px;padding:3px 8px}
+  nav.side{position:fixed;top:0;left:0;bottom:0;width:268px;max-width:84vw;height:100vh;background:var(--bg);border-right:1px solid var(--line);z-index:50;padding:18px 16px 32px;overflow:auto;transform:translateX(-100%);transition:transform .2s ease;box-shadow:2px 0 18px rgba(0,0,0,.18)}
+  nav.side a{padding:6px 0}
+  body.nav-open nav.side{transform:translateX(0)}
+  body.nav-open{overflow:hidden}
+  .nav-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.38);z-index:40}
+  body.nav-open .nav-backdrop{display:block}
+  .infobox{float:none;width:auto;margin:0 0 14px}
+  .content{padding:14px}
+  header.top{padding:8px 12px;flex-wrap:wrap;gap:8px}
+  header.top .tabs{flex:1;overflow-x:auto}
+  .searchbox input{width:100%;max-width:none}
+  .searchbox{width:100%}
+}
+@media print{nav.side,header.top,.nav-backdrop{display:none}.layout{display:block}}
+</style>
+</head>
+<body>
+<div class="nav-backdrop" id="nav-backdrop" hidden></div>
+<div class="layout">
+  <nav class="side" id="side-nav" aria-label="Site navigation">
+    <button type="button" class="menu-close" id="menu-close" aria-label="Close menu">&times;</button>
+    <a href="#/" class="logo" id="logo"></a>
+    <a href="#/">Main page</a>
+    <a href="#/tree">Family tree</a>
+    <a href="#/map">Ancestor map</a>
+    <a href="#/articles">Family stories</a>
+    <a href="#/people">All people</a>
+    <a href="#/recent">Recent changes</a>
+    <a href="#/surnames">Surnames</a>
+    <a href="#/sources">Sources</a>
+    <a href="#/media">Photos &amp; media</a>
+    <a href="#/random">Random article</a>
+    <h4>Research</h4>
+    <a href="#/queue" id="queue-link">Research queue</a>
+    <a href="#/military">Military service</a>
+    <a href="#/questions">Research questions</a>
+    <a href="#/proofs">Proof arguments</a>
+    <a href="#/families">Families</a>
+    <a href="#/relate">Relationship calculator</a>
+    <h4>You are</h4>
+    <div id="side-viewer"></div>
+    <h4>Archive</h4>
+    <a id="repo-link" class="ext" target="_blank" rel="noopener" href="#">GitHub repository</a>
+    <div class="muted" style="font-size:12px;margin-top:6px" id="built"></div>
+  </nav>
+  <main>
+    <header class="top">
+      <button type="button" class="menu-btn" id="menu-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="side-nav">&#9776;</button>
+      <div class="tabs" id="tabs"></div>
+      <div class="searchbox">
+        <input id="q" type="search" placeholder="Search people, places, sources…" autocomplete="off">
+        <div class="sugg" id="sugg" hidden></div>
+      </div>
+    </header>
+    <div class="content" id="view"></div>
+  </main>
+</div>
+<!--__DATA_FILES__-->
+<script>
+const DATA = /*__DATA__*/null;
+(window.WIKI_DATA || []).forEach(([part, items]) => Object.assign(DATA[part], items));
+const $ = (s, el=document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P = DATA.people, S = DATA.sources, T = DATA.tree, ART = DATA.articles || {};
+const view = $('#view');
+const SITE = DATA.site.name;
+
+function plink(id, withDates=true){
+  const p = P[id];
+  if(!p){ const t = T[id]; return t ? `<span class="muted">${esc(t.n)}</span>` : `<span class="muted">${esc(id)}</span>`; }
+  return `<a href="#/person/${id}">${esc(p.name)}</a>` + (withDates && p.dates ? ` <span class="muted">(${esc(p.dates)})</span>` : '');
+}
+function slink(id){ const s = S[id]; return s ? `<a href="#/source/${id}">${esc(s.title)}</a>` : esc(id); }
+function anyLink(id){
+  if(P[id]) return plink(id);
+  if(S[id]) return `<span class="muted">Source</span> ${slink(id)}`;
+  if(DATA.questions[id]) return `<span class="muted">Question</span> <a href="#/question/${id}">${esc(DATA.questions[id].title)}</a>`;
+  if(DATA.proofs[id]) return `<span class="muted">Proof</span> <a href="#/proof/${id}">${esc(DATA.proofs[id].title)}</a>`;
+  if(ART[id]) return `<span class="muted">Story</span> <a href="#/article/${id}">${esc(ART[id].title)}</a>`;
+  if(DATA.families[id]) return `<span class="muted">Family</span> <a href="#/family/${id}">${esc(DATA.families[id].title)}</a>`;
+  return esc(id);
+}
+function initials(n){ return n.split(/\s+/).filter(w=>/^[A-Z]/.test(w)).map(w=>w[0]).slice(0,2).join(''); }
+function setTabs(items){ $('#tabs').innerHTML = items.filter(([l,h]) => h.startsWith('#')).map(([l,h,on]) => `<a href="${h}" class="${on?'on':''}">${l}</a>`).join('')
+  + (DATA.repo ? items.filter(([l,h]) => !h.startsWith('#')).map(([l,h]) => `<a href="${h}" target="_blank" rel="noopener">${l}</a>`).join('') : ''); }
+function ghLink(file){ return !DATA.repo ? esc(file) : `<a class="ext" target="_blank" rel="noopener" href="${DATA.repo}${file}">view or edit the data file</a>`; }
+function sortName(p){ return (p.surname||'~') + ' ' + p.name; }
+
+/* ---------------- viewer & relationships ---------------- */
+let VIEWER = null;
+try { VIEWER = localStorage.getItem('fa-viewer'); } catch(e) {}
+if(VIEWER && !T[VIEWER]) VIEWER = null;
+function setViewer(id){ VIEWER = id || null; try { id ? localStorage.setItem('fa-viewer', id) : localStorage.removeItem('fa-viewer'); } catch(e) {} location.reload(); }
+const ANC = {};
+function ancestorsOf(start){
+  if(ANC[start]) return ANC[start];
+  const dist = new Map([[start, {d:0, first:null, prev:null}]]); let frontier = [start];
+  while(frontier.length){
+    const nxt = [];
+    for(const x of frontier) for(const par of (T[x]?.p || [])){
+      if(!T[par] || dist.has(par)) continue;
+      const dx = dist.get(x);
+      dist.set(par, {d: dx.d + 1, first: dx.first || par, prev: x}); nxt.push(par);
+    }
+    frontier = nxt;
+  }
+  return ANC[start] = dist;
+}
+const ORD = ['','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth'];
+const greats = n => n <= 0 ? '' : n === 1 ? 'great-' : `${n}× great-`;
+function commonAncestor(a, b){
+  const A = ancestorsOf(a), B = ancestorsOf(b); let best = null;
+  for(const [k, v] of A) if(B.has(k)){ const s = v.d + B.get(k).d; if(!best || s < best.s) best = {k, s, da: v.d, db: B.get(k).d}; }
+  return best;
+}
+/* What x is to v, by blood, e.g. "paternal great-grandfather"; null if not related. */
+function bloodRel(x, v){
+  const c = commonAncestor(v, x);
+  if(!c) return null;
+  const dr = c.da, dx = c.db, sx = T[x]?.s;
+  const g = (m, f, n) => sx === 'M' ? m : sx === 'F' ? f : n;
+  if(dx === 0){
+    if(dr === 0) return 'self';
+    const first = ancestorsOf(v).get(c.k).first;
+    const side = dr >= 2 && first ? (T[first].s === 'M' ? 'paternal ' : T[first].s === 'F' ? 'maternal ' : '') : '';
+    return side + (dr === 1 ? g('father','mother','parent') : greats(dr - 2) + g('grandfather','grandmother','grandparent'));
+  }
+  if(dr === 0) return dx === 1 ? g('son','daughter','child') : greats(dx - 2) + g('grandson','granddaughter','grandchild');
+  if(dr === 1 && dx === 1) return g('brother','sister','sibling');
+  if(dr === 1) return greats(dx - 3) + (dx >= 3 ? 'grand' : '') + g('nephew','niece','nibling');
+  if(dx === 1) return greats(dr - 3) + (dr >= 3 ? 'grand' : '') + g('uncle','aunt','aunt or uncle');
+  const deg = Math.min(dr, dx) - 1, rem = Math.abs(dr - dx);
+  return `${ORD[deg] || deg + 'th'} cousin` + (rem ? (rem === 1 ? ' once removed' : rem === 2 ? ' twice removed' : ` ${rem} times removed`) : '');
+}
+const spousesOf = id => (T[id]?.f || []).map(f => f[0]).filter(s => s && T[s]);
+const spouseWord = id => T[id]?.s === 'M' ? 'husband' : T[id]?.s === 'F' ? 'wife' : 'spouse';
+/* Relationship of x to viewer v, phrased from v's side: {short:"paternal grandfather", owner:"your"} */
+function relation(x, v=VIEWER){
+  if(!v || !T[x] || !T[v]) return null;
+  if(x === v) return {self:true, text:'you'};
+  const b = bloodRel(x, v);
+  if(b && b !== 'self') return {text:b};
+  if(spousesOf(v).includes(x)) return {text: spouseWord(x)};
+  for(const s of spousesOf(x)){ const bs = bloodRel(s, v); if(bs && bs !== 'self') return {text: `${spouseWord(x)} of your ${bs}`, via:true}; }
+  for(const s of spousesOf(v)){ const bs = bloodRel(x, s); if(bs && bs !== 'self') return {text: `${spouseWord(s)}'s ${bs}`}; }
+  return null;
+}
+function relText(x, v=VIEWER, who){
+  const r = relation(x, v);
+  if(!r) return '';
+  if(r.self) return who ? who : 'you';
+  const owner = who ? who + "'s" : 'your';
+  return r.via ? r.text.replace('your', owner) : `${owner} ${r.text}`;
+}
+function relPath(a, b){
+  const c = commonAncestor(a, b);
+  if(!c) return null;
+  const up = []; let x = a; const A = ancestorsOf(a);
+  // path from a up to the common ancestor
+  const chainA = []; let k = c.k; while(k && k !== a){ chainA.unshift(k); k = A.get(k).prev; }
+  const B = ancestorsOf(b); const chainB = []; k = c.k; while(k && k !== b){ chainB.unshift(k); k = B.get(k).prev; }
+  return {ancestor: c.k, a: [a, ...chainA], b: [b, ...chainB]};
+}
+const firstName = id => (P[id]?.name || T[id]?.n || '').split(/\s+/)[0];
+
+/* ---------------- pages ---------------- */
+function pageHome(){
+  setTabs([['Main page','#/',1],['Family tree','#/tree',0],['Ancestor map','#/map',0],['Family stories','#/articles',0]]);
+  document.title = SITE;
+  const st = DATA.stats;
+  const byS = {};
+  Object.values(P).forEach(p => { if(p.surname) (byS[p.surname] = byS[p.surname]||[]).push(p); });
+  const top = Object.entries(byS).sort((a,b)=>b[1].length-a[1].length);
+  const earliest = Object.values(P).filter(p=>p.by).sort((a,b)=>a.by-b.by)[0];
+  const rich = Object.values(P).map(p=>[p,(p.body.match(/<tr>/g)||[]).length]).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  view.innerHTML = `
+  <h1 class="title">Welcome to ${esc(SITE)}</h1>
+  <div class="subtitle">A wiki of ${st.people} people, ${st.sources} cited sources and ${st.media} saved record images. Built ${esc(DATA.built)}${DATA.commit?` from commit ${esc(DATA.commit)}`:''}.</div>
+  <div class="mainbox">
+    <p style="margin-top:0">Every article is generated from the research archive. Facts carry a confidence level
+    (${'<span class="badge b-proven">proven</span> <span class="badge b-probable">probable</span> <span class="badge b-family">family knowledge</span>'})
+    and link to the record that supports them. Click any name to read about that person, or open the <a href="#/tree">family tree</a>.</p>
+    ${DATA.example?'<p><b>These people are invented.</b> They are here so you can see how the site works.</p>':''}
+    ${DATA.living==='hide'?'<p class="muted">Living and possibly living people are left out of this copy.</p>':''}
+  </div>
+  ${storiesBox('narrow-only')}
+  <div class="cards">
+    ${VIEWER?`<div class="card"><div class="muted" style="font-size:12px">You are</div><div style="font-size:17px">${plink(VIEWER,false)}</div>
+       <div style="margin-top:6px"><a class="btn" href="#/tree/${VIEWER}">My tree</a> <a class="btn" href="#/whoami">Change</a></div></div>`:''}
+    <div class="card"><div class="big">${st.people}</div>people · <a href="#/people">list all</a></div>
+    <div class="card"><div class="big">${st.sources}</div>sources · <a href="#/sources">browse</a></div>
+    ${st.articles?`<div class="card"><div class="big">${st.articles}</div>family stories · <a href="#/articles">read</a></div>`:''}
+    <div class="card"><div class="big">${st.open_questions}</div>open research questions · <a href="#/questions">see</a></div>
+    ${earliest?`<div class="card"><div class="muted" style="font-size:12px">Earliest person in the archive</div>${plink(earliest.id)}</div>`:''}
+  </div>
+  ${VIEWER?'':`<div class="mainbox" style="background:#fffbe8"><h2 style="margin-top:0">Who are you?</h2><p>Pick yourself from the family tree and every article will say how that person is related to you, for example “your 7× great-grandfather”.</p>${whoPicker()}</div>`}
+  ${storiesBox('wide-only')}
+  <h2>Most detailed articles</h2>
+  <ul>${rich.map(([p,n])=>`<li>${plink(p.id)} <span class="muted">· ${n} timeline entries${relText(p.id)?' · '+esc(relText(p.id)):''}</span></li>`).join('')}</ul>
+  <h2>Family lines</h2>
+  <div class="cols">${top.map(([s,ps])=>`<div><a href="#/surname/${encodeURIComponent(s)}"><b>${esc(s)}</b></a> <span class="muted">(${ps.length})</span></div>`).join('')}</div>`;
+  bindWho(id => setViewer(id));
+}
+
+const MON = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+function parseDate(str){
+  str = String(str||''); let m;
+  const approx = /\b(c\.|ca\.|abt|about|circa|before|after|or|~|est)/i.test(str);
+  if((m = str.match(/(\d{4})-(\d{2})(?:-(\d{2}))?/))) return {y:+m[1], m:+m[2], d:m[3]?+m[3]:0, approx: approx || !m[3]};
+  if((m = str.match(/(\d{1,2})\s+([A-Za-z]{3})[a-z]*\.?\s+(\d{4})/))) return {y:+m[3], m:MON[m[2].toLowerCase()]||0, d:+m[1], approx};
+  if((m = str.match(/([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})/)) && MON[m[1].toLowerCase()]) return {y:+m[3], m:MON[m[1].toLowerCase()], d:+m[2], approx};
+  if((m = str.match(/([A-Za-z]{3})[a-z]*\.?\s+(\d{4})/)) && MON[m[1].toLowerCase()]) return {y:+m[2], m:MON[m[1].toLowerCase()], d:0, approx:true};
+  if((m = str.match(/(\d{4})/))) return {y:+m[1], m:0, d:0, approx:true};
+  return null;
+}
+function yearsBetween(a, b){
+  let n = b.y - a.y;
+  if(a.m && b.m && (b.m < a.m || (b.m === a.m && a.d && b.d && b.d < a.d))) n--;
+  return n;
+}
+function ageInfo(p){
+  const b = parseDate(p.bdate); if(!b) return {};
+  const d = parseDate(p.ddate);
+  if(d){ const n = yearsBetween(b, d); return n >= 0 && n < 125 ? {died: (b.approx||d.approx||!b.m||!d.m ? 'about ' : '') + n} : {}; }
+  if(p.living === 'false') return {};
+  const now = new Date(), t = {y: now.getFullYear(), m: now.getMonth()+1, d: now.getDate()};
+  const n = yearsBetween(b, t);
+  if(n < 0 || n > 105) return {};
+  return {now: (b.approx||!b.m ? 'about ' : '') + n};
+}
+function infoRow(label, val){ return val ? `<tr><th>${label}</th><td>${val}</td></tr>` : ''; }
+
+function pagePerson(id){
+  const p = P[id];
+  if(!p) return notFound(id);
+  setTabs([['Article','#/person/'+id,1],['Family tree','#/tree/'+id,0],['Ancestor map','#/map/'+id,0],['Data file',DATA.repo+p.file,0]]);
+  document.title = p.name + ' – ' + SITE;
+  const color = p.sex==='M' ? '#7b9ddf' : p.sex==='F' ? '#d98aa4' : '#aaa';
+  const fams = p.fams.map(fid => DATA.families[fid]).filter(Boolean);
+  const age = ageInfo(p);
+  const spouseRows = fams.map(f => {
+    const sp = f.husband===id ? f.wife : f.husband;
+    if(!sp) return '';
+    const md = f.marriage && f.marriage.date && f.marriage.date!=='unknown' ? ` <span class="muted">(m. ${esc(f.marriage.date)})</span>` : '';
+    return `<div>${plink(sp,false)}${md}</div>`;
+  }).join('');
+  const sib = p.siblings.map(s=>`<div>${plink(s)}</div>`).join('');
+  const personMedia = (DATA.media || []).filter(m => (m.people || []).includes(id));
+  const personPhotos = personMedia.filter(m => m.kind === 'photo');
+  const mainPhoto = personPhotos.find(m => /portrait/i.test(m.file)) || personPhotos[0] || null;
+  const extraMedia = personMedia.filter(m => !mainPhoto || m.file !== mainPhoto.file);
+  const portraitHtml = mainPhoto
+    ? `<div class="portrait has-img"><a href="${esc(mainPhoto.href)}" target="_blank" rel="noopener"><img src="${esc(mainPhoto.href)}" alt="${esc(mainPhoto.caption)}"></a><div class="pcap">${esc(mainPhoto.caption)}</div></div>`
+    : `<div class="portrait" style="background:${color}">${esc(initials(p.name))}</div>`;
+  const mediaSectionHtml = extraMedia.length
+    ? `<h2 id="sec-media">Media</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:8px 0 16px">${extraMedia.map(m => `<figure style="margin:0;border:1px solid #c8ccd1;border-radius:4px;background:#fff;padding:8px;display:flex;flex-direction:column;gap:6px"><a href="${esc(m.href)}" target="_blank" rel="noopener" style="display:block;text-align:center;background:#f8f9fa;border:1px solid #eaecf0;border-radius:3px;padding:4px"><img src="${esc(m.href)}" alt="${esc(m.caption)}" loading="lazy" style="max-width:100%;max-height:190px;object-fit:contain;vertical-align:middle"></a><figcaption style="font-size:12.5px;line-height:1.35">${esc(m.caption)}${(m.sources&&m.sources.length)?` <span class="muted">(${m.sources.map(s=>`<a href="#/source/${s}">${esc(s)}</a>`).join(', ')})</span>`:''}</figcaption></figure>`).join('')}</div>`
+    : '';
+  const stripMediaFigs = htmlStr => {
+    if(!personMedia.length || !htmlStr) return htmlStr;
+    let out = htmlStr;
+    for(const m of personMedia){
+      const fnEsc = m.file.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      out = out.replace(new RegExp(`<p>\\s*<figure[^>]*>[\\s\\S]*?${fnEsc}[\\s\\S]*?<\\/figure>\\s*<\\/p>`, 'gi'), '');
+      out = out.replace(new RegExp(`<figure[^>]*>[\\s\\S]*?${fnEsc}[\\s\\S]*?<\\/figure>`, 'gi'), '');
+    }
+    return out;
+  };
+  const leadHtml = stripMediaFigs(p.lead);
+  const bodyHtml = stripMediaFigs(p.body);
+  const toc = p.toc.length > 1 ? `<div class="toc"><b>Contents</b><ol>${p.toc.map(h=>`<li><a href="javascript:void 0" data-jump="${h[2]}">${esc(h[1])}</a></li>`).join('')}${extraMedia.length?'<li><a href="javascript:void 0" data-jump="sec-media">Media</a></li>':''}<li><a href="javascript:void 0" data-jump="sec-family">Family</a></li><li><a href="javascript:void 0" data-jump="sec-references">References</a></li></ol></div>` : '';
+  view.innerHTML = `
+   <h1 class="title">${esc(p.name)}</h1>
+   <div class="subtitle">From ${esc(SITE)}${relText(id)?` · <b>${esc(relText(id)[0].toUpperCase()+relText(id).slice(1))}</b>`:''} · ${esc(id)} · ${ghLink(p.file)}</div>
+   
+   ${p.stub?`<div class="notice warn">This person is named in a family record but has no researched page yet. What's shown comes only from that record.</div>`:''}
+   <div class="infobox">
+     <div class="ibt">${esc(p.name)}</div>
+     ${portraitHtml}
+     ${p.heading && p.heading!==p.name?`<div style="text-align:center;font-size:12.5px" class="muted">${esc(p.heading)}</div>`:''}
+     <table>
+      ${infoRow('Born', p.birth + (age.now?`<br><span class="muted">age ${age.now}</span>`:''))}
+      ${infoRow('Died', p.death + (age.died?`<br><span class="muted">aged ${age.died}</span>`:''))}
+      ${!p.birth && age.now ? infoRow('Age', age.now) : ''}
+      ${infoRow('Resting place', p.burial)}
+      ${infoRow('Occupation', p.occupation)}
+      ${infoRow('Education', p.education)}
+      ${infoRow('Religion', p.religion)}
+      ${infoRow('Church', p.church)}
+      ${infoRow('Military service', p.military)}
+      ${infoRow('Married name', esc(p.married))}
+      ${infoRow('Also known as', esc(p.aka))}
+      ${infoRow('Spouse', spouseRows)}
+      ${infoRow('Parents', p.parents.map(x=>`<div>${plink(x,false)}</div>`).join(''))}
+      ${infoRow('Children', p.children.map(x=>`<div>${plink(x,false)}</div>`).join(''))}
+      ${infoRow(VIEWER?'Related to you':'Relation', VIEWER?(esc(relText(id))||'<span class="muted">no known link</span>')+(VIEWER!==id?` <a href="#/relate/${VIEWER}/${id}" style="font-size:12px">how?</a>`:''):'<a href="#/whoami">choose who you are</a>')}
+     </table>
+     <div class="ibhead">Family tree</div>
+     <div id="minitree" class="treewrap" style="height:230px;margin:4px"></div>
+     <div style="text-align:center;font-size:12.5px;margin:4px"><a href="#/tree/${id}">Open full tree →</a></div>
+   </div>
+   ${leadHtml}
+   ${toc}
+   ${bodyHtml}
+   ${mediaSectionHtml}
+   <h2 id="sec-family">Family</h2>
+   <div class="navbox"><div class="nbt">Family of ${esc(p.name)}</div><table>
+     ${p.parents.length?`<tr><th>Parents</th><td>${p.parents.map(x=>plink(x)).join(' · ')}</td></tr>`:''}
+     ${sib?`<tr><th>Siblings</th><td>${p.siblings.map(x=>plink(x)).join(' · ')}</td></tr>`:''}
+     ${fams.map(f=>{const sp=f.husband===id?f.wife:f.husband;return `<tr><th>${sp?'Spouse':'Family'}</th><td>${sp?plink(sp):''} <a class="muted" href="#/family/${f.id}" style="font-size:12px">[family record]</a></td></tr>`+(f.children.length?`<tr><th>Children</th><td>${f.children.map(c=>plink(c)).join(' · ')}</td></tr>`:'')+(f.note?`<tr><th>Notes</th><td>${f.note}</td></tr>`:'');}).join('')}
+     ${grandparents(id)}
+   </table></div>
+   ${personArticles(id).length?`<h2 id="sec-stories">Family stories</h2><ul class="artlist">${personArticles(id).map(a=>artItem(a)).join('')}</ul>`:''}
+   <h2 id="sec-references">References</h2>
+   ${p.refs.length?`<ol class="refs">${p.refs.map(r=>`<li id="ref-${r.id}">${r.family?'<span class="badge b-family">family knowledge</span> ':''}<a href="#/source/${r.id}"><b>${esc(r.title)}</b></a>${r.citation?'. '+esc(r.citation):''} ${r.url&&/^https?:/.test(r.url)?`<a class="ext" target="_blank" rel="noopener" href="${esc(r.url)}">record</a>`:''} <span class="muted">[${r.id}]</span></li>`).join('')}</ol>`:'<p class="muted">No sources cited yet.</p>'}
+   ${p.backlinks.filter(b=>!b.startsWith('S')).length?`<h3>What links here</h3><ul>${p.backlinks.filter(b=>!b.startsWith('S')).map(b=>`<li>${anyLink(b)}</li>`).join('')}</ul>`:''}
+   <div class="cats"><b>Categories:</b> ${p.cats.map(c=>`<a href="${c===p.surname?'#/surname/'+encodeURIComponent(c):'#/people'}">${esc(c)}</a>`).join(' ')}</div>`;
+  const ls = view.querySelector('.leadsent');
+  if(ls && VIEWER){ const r = relation(id); if(r){ ls.insertAdjacentHTML('beforeend', r.self ? ' <b>This is you.</b>' : ` ${ls.dataset.pron} ${ls.dataset.verb} <b>${esc(relText(id))}</b>${VIEWER!==id?` (<a href="#/relate/${VIEWER}/${id}">how</a>)`:''}.`); } }
+  view.querySelectorAll('[data-jump]').forEach(a=>a.onclick=()=>document.getElementById(a.dataset.jump)?.scrollIntoView({behavior:'smooth'}));
+  drawTree($('#minitree'), id, 'hourglass', 1, {mini:true});
+}
+function grandparents(id){
+  const gp = [];
+  (P[id]||{parents:[]}).parents.forEach(x=> (T[x]?.p||[]).forEach(g=>gp.push(g)));
+  return gp.length ? `<tr><th>Grandparents</th><td>${gp.map(g=>plink(g)).join(' · ')}</td></tr>` : '';
+}
+
+function pageSource(id){
+  const s = S[id];
+  if(!s) return notFound(id);
+  setTabs([['Source','#/source/'+id,1],['Data file',DATA.repo+s.file,0]]);
+  document.title = s.title + ' – ' + SITE;
+  const people = [...new Set(s.facts.map(f=>f.person).filter(Boolean))];
+  view.innerHTML = `
+   <h1 class="title">${esc(s.title)}</h1>
+   <div class="subtitle">Source ${esc(id)} · ${ghLink(s.file)}</div>
+   ${openNotice(s)}
+   ${s.citation?`<div class="notice"><b>Citation.</b> ${s.citation}</div>`:''}
+   <dl class="meta">${s.meta.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}
+     ${s.urls.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}
+     ${s.files.length?`<dt>Saved image</dt><dd>${s.files.map(f=>`<a class="ext" target="_blank" href="${esc(f.href)}">${esc(f.name)}</a>`).join('<br>')}</dd>`:''}
+   </dl>
+   ${s.files.filter(f=>/\.(png|jpe?g|gif|webp)$/i.test(f.name)).map(f=>`<p><img src="${esc(f.href)}" style="max-width:100%;border:1px solid #ccc"></p>`).join('')}
+   ${people.length?`<h2>People in this record</h2><p>${people.map(x=>plink(x)).join(' · ')}</p>`:''}
+   ${s.transcription?`<h2>Transcription</h2><pre class="transcription">${esc(s.transcription)}</pre>`:''}
+   ${s.facts.length?`<h2>Facts extracted</h2><div class="tablewrap"><table class="wikitable"><tr><th>Person</th><th>Fact</th><th>Date</th><th>Value</th></tr>
+     ${s.facts.map(f=>`<tr><td>${f.person?plink(f.person,false):''}</td><td>${esc(f.fact)}</td><td class="nowrap">${esc(f.date)}</td><td>${f.value}${f.place?' · '+esc(f.place):''}</td></tr>`).join('')}</table></div>`:''}
+   ${s.body?`<h2>Notes</h2>${s.body}`:''}
+   ${s.backlinks.length?`<h2>Cited by</h2><ul>${s.backlinks.map(b=>`<li>${anyLink(b)}</li>`).join('')}</ul>`:''}`;
+}
+
+function openNotice(s){
+  return s.link_status==='open' ? `<div class="notice warn"><b>No record found yet.</b> ${esc(s.open_reason)}</div>` : '';
+}
+
+function pageSimple(kind, id){
+  const coll = kind==='question' ? DATA.questions : DATA.proofs;
+  const q = coll[id];
+  if(!q) return notFound(id);
+  setTabs([[kind==='question'?'Research question':'Proof argument','#/'+kind+'/'+id,1],['Data file',DATA.repo+q.file,0]]);
+  document.title = q.title + ' – ' + SITE;
+  view.innerHTML = `<h1 class="title">${esc(q.title)}</h1>
+   <div class="subtitle">${esc(id)}${q.status?` · status: <b>${esc(q.status)}</b>`:''} · ${ghLink(q.file)}</div>${q.body}
+   ${q.backlinks.length?`<h2>What links here</h2><ul>${q.backlinks.map(b=>`<li>${anyLink(b)}</li>`).join('')}</ul>`:''}`;
+}
+
+function pageFamily(id){
+  const f = DATA.families[id];
+  if(!f) return notFound(id);
+  const same = f.husband && f.wife && T[f.husband].s === T[f.wife].s;
+  setTabs([['Family','#/family/'+id,1]]);
+  view.innerHTML = `<h1 class="title">${esc(f.title)}</h1><div class="subtitle">Family record ${esc(id)}</div>
+   <dl class="meta"><dt>${same?'Partner':'Husband'}</dt><dd>${f.husband?plink(f.husband):'—'}</dd><dt>${same?'Partner':'Wife'}</dt><dd>${f.wife?plink(f.wife):'—'}</dd>
+   <dt>Marriage</dt><dd>${esc([f.marriage.date,f.marriage.place].filter(x=>x&&x!=='unknown').join(', ')||'—')}</dd>
+   <dt>Children</dt><dd>${f.children.map(c=>plink(c)).join('<br>')||'—'}</dd>
+   <dt>Sources</dt><dd>${f.sources.map(s=>S[s]?slink(s):esc(s)).join('<br>')||'—'}</dd></dl>${f.note}`;
+}
+
+function pagePeople(filterSurname){
+  setTabs([['All people','#/people',!filterSurname],['Surnames','#/surnames',!!filterSurname]]);
+  let list = Object.values(P);
+  if(filterSurname) list = list.filter(p=>p.surname===filterSurname);
+  document.title = (filterSurname||'All people') + ' – ' + SITE;
+  view.innerHTML = `<h1 class="title">${filterSurname?esc(filterSurname)+' family':'All people'}</h1>
+   <div class="subtitle">${list.length} people${filterSurname?` · <a href="#/surnames">all surnames</a>`:''}</div>
+   <input class="filter" id="flt" placeholder="Filter by name, place or relation…">
+   <table class="list" id="plist"><thead><tr><th data-k="name">Name</th><th data-k="by">Born</th><th data-k="place">Birthplace</th><th data-k="rel">${VIEWER?'Relationship to you':'Relationship'}</th></tr></thead><tbody></tbody></table>`;
+  let key='name', dir=1;
+  const rows = list.map(p=>({id:p.id, name:sortName(p), by:p.by||9999, place:(T[p.id].bp||''), rel:relText(p.id), p}));
+  const draw = () => {
+    const q = $('#flt').value.toLowerCase();
+    const r = rows.filter(x=>!q || (x.p.name+' '+x.place+' '+x.rel+' '+x.p.dates).toLowerCase().includes(q))
+      .sort((a,b)=> (a[key]>b[key]?1:a[key]<b[key]?-1:0)*dir);
+    $('#plist tbody').innerHTML = r.map(x=>`<tr><td>${plink(x.id,false)}</td><td>${esc(x.p.dates)}</td><td>${esc(x.place)}</td><td class="muted">${esc(x.rel)}</td></tr>`).join('');
+  };
+  $('#flt').oninput = draw;
+  view.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{ dir = key===th.dataset.k ? -dir : 1; key = th.dataset.k; draw(); });
+  draw();
+}
+
+function pageSurnames(){
+  setTabs([['All people','#/people',0],['Surnames','#/surnames',1]]);
+  const byS = {};
+  Object.values(P).forEach(p => { const s = p.surname||'(unknown)'; (byS[s]=byS[s]||[]).push(p); });
+  view.innerHTML = `<h1 class="title">Surnames</h1><div class="subtitle">${Object.keys(byS).length} family names</div>
+   <div class="cols">${Object.keys(byS).sort().map(s=>`<div><h3><a href="#/surname/${encodeURIComponent(s)}">${esc(s)}</a> <span class="muted" style="font-weight:normal">(${byS[s].length})</span></h3>
+   ${byS[s].sort((a,b)=>(a.by||9999)-(b.by||9999)).map(p=>`<div style="margin:0">${plink(p.id)}</div>`).join('')}</div>`).join('')}</div>`;
+}
+
+function pageSources(){
+  setTabs([['Sources','#/sources',1]]);
+  const list = Object.values(S).sort((a,b)=>a.id.localeCompare(b.id));
+  const status = s => s.link_status==='open' ? 'no record yet' : '';
+  const badge = s => s.link_status==='open' ? '<span class="badge b-probable">no record yet</span>' : '';
+  view.innerHTML = `<h1 class="title">Sources</h1><div class="subtitle">${DATA.stats.sources} sources · ${DATA.stats.media} saved images</div>
+   <input class="filter" id="flt" placeholder="Filter sources… (try: census, or no record yet)">
+   <table class="list"><thead><tr><th>ID</th><th>Title</th><th>Type</th><th>Status</th><th>Image</th></tr></thead><tbody id="sl"></tbody></table>`;
+  const draw = () => {
+    const q = $('#flt').value.toLowerCase();
+    $('#sl').innerHTML = list.filter(s=>!q||(s.title+' '+s.type+' '+s.id+' '+status(s)).toLowerCase().includes(q)).map(s=>
+      `<tr><td class="nowrap muted">${s.id}</td><td>${slink(s.id)}</td><td class="muted">${esc(s.type)}</td><td>${badge(s)}</td><td>${s.files.length?'saved':''}</td></tr>`).join('');
+  };
+  $('#flt').oninput = draw; draw();
+}
+
+function pageList(kind){
+  const coll = kind==='questions' ? DATA.questions : kind==='proofs' ? DATA.proofs : DATA.families;
+  const k = kind==='questions' ? 'question' : kind==='proofs' ? 'proof' : 'family';
+  setTabs([[kind[0].toUpperCase()+kind.slice(1),'#/'+kind,1]]);
+  const list = Object.values(coll).sort((a,b)=>a.id.localeCompare(b.id));
+  view.innerHTML = `<h1 class="title">${kind==='questions'?'Research questions':kind==='proofs'?'Proof arguments':'Families'}</h1>
+   <div class="subtitle">${list.length} entries</div>
+   <table class="list"><thead><tr><th>ID</th><th>Title</th>${k==='question'?'<th>Status</th>':''}</tr></thead><tbody>
+   ${list.map(x=>`<tr><td class="muted">${x.id}</td><td><a href="#/${k}/${x.id}">${esc(x.title)}</a></td>${k==='question'?`<td>${x.status==='open'?'<span class="badge b-probable">open</span>':`<span class="badge b-proven">${esc(x.status)}</span>`}</td>`:''}</tr>`).join('')}
+   </tbody></table>`;
+}
+
+function notFound(id){ setTabs([]); view.innerHTML = `<h1 class="title">Not found</h1><p>There is no page for <code>${esc(id)}</code>. It may be private or not yet in the archive.</p>`; }
+
+/* ---------------- search (full text) ---------------- */
+const norm = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const strip = h => String(h||'').replace(/<br\s*\/?>/gi,' ').replace(/<\/(p|li|tr|td|th|h\d|div)>/gi,' · ').replace(/<[^>]+>/g,' ')
+  .replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#x([0-9a-f]+);/gi,(m,h)=>String.fromCodePoint(parseInt(h,16))).replace(/&#(\d+);/g,(m,d)=>String.fromCodePoint(+d)).replace(/(\s*·\s*)+/g,' · ').replace(/\s+/g,' ').trim();
+const INDEX = [
+  ...Object.values(P).map(p=>({kind:'Person', h:'#/person/'+p.id, t:p.name, s:[p.dates, relText(p.id)].filter(Boolean).join(' · '),
+     title:[p.name,p.married,p.aka,p.heading].join(' '), text:[p.id, strip(p.birth), strip(p.death), strip(p.burial), T[p.id].bp, relText(p.id), strip(p.lead), strip(p.body)].join(' · '), w:3})),
+  ...Object.values(S).map(s=>({kind:'Source', h:'#/source/'+s.id, t:s.title, s:'Source '+s.id,
+     title:s.title, text:[s.id, strip(s.citation), s.meta.map(m=>m[0]+': '+strip(m[1])).join(' · '), s.urls.map(u=>strip(u[1])).join(' '), s.transcription,
+       s.facts.map(f=>[f.person&&P[f.person]?P[f.person].name:'', f.fact, f.date, strip(f.value), f.place].join(' ')).join(' · '), strip(s.body)].join(' · '), w:2})),
+  ...Object.values(DATA.questions).map(q=>({kind:'Question', h:'#/question/'+q.id, t:q.title, s:'Research question '+q.id+(q.status?' · '+q.status:''), title:q.title, text:strip(q.body), w:1})),
+  ...Object.values(DATA.proofs).map(q=>({kind:'Proof', h:'#/proof/'+q.id, t:q.title, s:'Proof '+q.id, title:q.title, text:strip(q.body), w:1})),
+  ...Object.values(ART).map(a=>({kind:'Story', h:'#/article/'+a.id, t:a.title, s:a.type_label+(a.line?' · '+a.line+' line':''), title:a.title, text:strip(a.summary)+' '+strip(a.body), w:2})),
+  ...Object.values(DATA.families).map(f=>({kind:'Family', h:'#/family/'+f.id, t:f.title, s:'Family '+f.id, title:f.title, text:strip(f.note)+' '+[f.marriage.date,f.marriage.place].join(' '), w:0})),
+];
+INDEX.forEach(x => { x.nt = norm(x.title); x.nx = norm(x.text); });
+function parseQuery(q){
+  const terms = [], neg = [];
+  String(q).replace(/(-?)"([^"]+)"|(-?)(\S+)/g, (m, n1, phrase, n2, word) => {
+    const t = norm(phrase || word); if(!t) return m;
+    ((n1 || n2) && t.length ? neg : terms).push(t); return m;
+  });
+  return {terms, neg};
+}
+function search(q){
+  const {terms, neg} = parseQuery(q);
+  if(!terms.length) return [];
+  const out = [];
+  for(const x of INDEX){
+    let score = 0, ok = true;
+    for(const t of terms){
+      const inT = x.nt.includes(t), cnt = x.nx.split(t).length - 1;
+      if(!inT && !cnt){ ok = false; break; }
+      score += (inT ? 50 : 0) + Math.min(cnt, 10) * 2;
+      if(new RegExp('(^|[^a-z0-9])' + t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + '([^a-z0-9]|$)').test(x.nt)) score += 30;
+    }
+    if(!ok || neg.some(t => x.nt.includes(t) || x.nx.includes(t))) continue;
+    out.push({...x, score: score + x.w * 5, titleHit: terms.every(t=>x.nt.includes(t))});
+  }
+  return out.sort((a,b)=>b.score-a.score || a.t.localeCompare(b.t));
+}
+function hlText(s, terms){
+  let h = esc(s);
+  const n = norm(s);
+  // highlight using positions in the normalised string (same length for NFD-stripped Latin text)
+  if(n.length !== s.length) return h;
+  const marks = [];
+  terms.forEach(t => { let i = 0; while((i = n.indexOf(t, i)) >= 0){ marks.push([i, i + t.length]); i += t.length; } });
+  if(!marks.length) return h;
+  marks.sort((a,b)=>a[0]-b[0]);
+  let out = '', pos = 0;
+  for(const [a,b] of marks){ if(a < pos) continue; out += esc(s.slice(pos,a)) + '<mark>' + esc(s.slice(a,b)) + '</mark>'; pos = b; }
+  return out + esc(s.slice(pos));
+}
+function snippet(x, terms, len=180){
+  const n = x.nx;
+  let at = -1;
+  for(const t of terms){ const i = n.indexOf(t); if(i >= 0 && (at < 0 || i < at)) at = i; }
+  if(at < 0) return '';
+  const a = Math.max(0, at - Math.floor(len/3)), b = Math.min(x.text.length, a + len);
+  let s = x.text.slice(a, b);
+  return (a > 0 ? '… ' : '') + hlText(s, terms) + (b < x.text.length ? ' …' : '');
+}
+(function(){
+  const inp = $('#q'), box = $('#sugg'); let hl = -1, res = [], terms = [];
+  const draw = () => {
+    const v = inp.value.trim();
+    box.hidden = !v;
+    const top = res.slice(0,8);
+    box.innerHTML = top.map((r,i)=>`<a href="${r.h}" class="${i===hl?'hl':''}">${hlText(r.t, terms)}<br><small>${r.titleHit?esc(r.kind+' · '+r.s):snippet(r, terms, 90)}</small></a>`).join('')
+      + (v ? `<a href="#/search/${encodeURIComponent(v)}" class="${hl===top.length?'hl':''}"><b>Search all text for “${esc(v)}”</b><br><small>${res.length} matching pages</small></a>` : '');
+  };
+  inp.oninput = () => { res = search(inp.value); terms = parseQuery(inp.value).terms; hl = -1; draw(); };
+  inp.onkeydown = e => {
+    const n = Math.min(res.length, 8);
+    if(e.key==='ArrowDown'){ hl = Math.min(hl+1, n); draw(); e.preventDefault(); }
+    else if(e.key==='ArrowUp'){ hl = Math.max(hl-1,-1); draw(); e.preventDefault(); }
+    else if(e.key==='Enter'){
+      const v = inp.value.trim();
+      if(hl >= 0 && hl < n) location.hash = res[hl].h + '?hl=' + encodeURIComponent(v);
+      else if(v) location.hash = '#/search/'+encodeURIComponent(v);
+      inp.blur();
+    }
+    else if(e.key==='Escape'){ inp.blur(); }
+  };
+  inp.onblur = () => setTimeout(()=>{ box.hidden = true; }, 150);
+  inp.onfocus = () => { if(inp.value.trim()) draw(); };
+  box.onmousedown = e => { const a = e.target.closest('a'); if(a){ e.preventDefault(); const h = a.getAttribute('href'); location.hash = h.startsWith('#/search/') ? h : h + '?hl=' + encodeURIComponent(inp.value.trim()); box.hidden = true; inp.blur(); } };
+})();
+function pageSearch(q){
+  setTabs([['Search','#/search/'+encodeURIComponent(q),1]]);
+  document.title = 'Search: ' + q + ' – ' + SITE;
+  $('#q').value = q;
+  const r = search(q), {terms} = parseQuery(q);
+  const kinds = ['Person','Source','Story','Question','Proof','Family'];
+  const counts = kinds.map(k=>[k, r.filter(x=>x.kind===k).length]).filter(c=>c[1]);
+  view.innerHTML = `<h1 class="title">Search results</h1>
+    <div class="subtitle">${r.length} pages contain ${terms.map(t=>'“'+esc(t)+'”').join(' and ')||'nothing'}${counts.length?' · '+counts.map(([k,n])=>`<a href="javascript:void 0" data-k="${k}">${n} ${k==='Person'?(n===1?'person':'people'):n===1?k.toLowerCase():({Story:'stories',Family:'families'})[k]||k.toLowerCase()+'s'}</a>`).join(' · '):''}</div>
+    <form id="sf" style="margin:6px 0 14px"><input class="filter" id="sq" value="${esc(q)}" style="width:420px"> <button class="btn">Search</button>
+      <div class="muted" style="font-size:12.5px">Searches every word of every article, source transcription, citation, question and proof. Use "quotes" for a phrase and -word to exclude.</div></form>
+    <div id="sr">${r.length?r.map(x=>`<div class="sres" data-kind="${x.kind}"><div><a href="${x.h}?hl=${encodeURIComponent(q)}">${hlText(x.t, terms)}</a> <span class="muted" style="font-size:12.5px">· ${esc(x.kind)}${x.s?' · '+esc(x.s):''}</span></div><div class="snip">${snippet(x, terms)}</div></div>`).join(''):'<p>No pages match. Try fewer words, or part of a word (for example “penr” for Penrose).</p>'}</div>`;
+  $('#sf').onsubmit = e => { e.preventDefault(); location.hash = '#/search/' + encodeURIComponent($('#sq').value.trim()); };
+  view.querySelectorAll('[data-k]').forEach(a => a.onclick = () => view.querySelectorAll('.sres').forEach(d => d.hidden = d.dataset.kind !== a.dataset.k));
+}
+function highlightIn(root, q){
+  const {terms} = parseQuery(q);
+  if(!terms.length) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode: n => n.parentNode.closest('svg,script,style,.treewrap') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
+  const nodes = []; while(walker.nextNode()) nodes.push(walker.currentNode);
+  let first = null;
+  for(const n of nodes){
+    const s = n.nodeValue; if(norm(s).length !== s.length) continue;
+    const h = hlText(s, terms);
+    if(h === esc(s)) continue;
+    const span = document.createElement('span'); span.innerHTML = h;
+    n.parentNode.replaceChild(span, n);
+    first = first || span.querySelector('mark');
+  }
+  if(first) setTimeout(()=>first.scrollIntoView({block:'center', behavior:'smooth'}), 50);
+}
+
+function whoPicker(){
+  return `<input class="filter" id="whoq" placeholder="Type your name…" autocomplete="off"><div class="who" id="wholist"></div>`;
+}
+function bindWho(onPick){
+  const inp = $('#whoq'), list = $('#wholist');
+  if(!inp) return;
+  const all = Object.values(P).sort((a,b)=>(b.by||0)-(a.by||0));
+  const draw = () => { const q = norm(inp.value); list.innerHTML = all.filter(p=>!q || norm(p.name+' '+p.married+' '+p.aka).includes(q)).slice(0,60)
+    .map(p=>`<button data-id="${p.id}">${esc(p.name)} <span class="muted">${esc(p.dates)}</span></button>`).join('') || '<div class="muted" style="padding:6px">No match</div>'; };
+  inp.oninput = draw; draw();
+  list.onclick = e => { const b = e.target.closest('button'); if(b) onPick(b.dataset.id); };
+}
+function pageWho(){
+  setTabs([['Who are you?','#/whoami',1]]);
+  document.title = 'Who are you? – ' + SITE;
+  view.innerHTML = `<h1 class="title">Who are you?</h1>
+   <p>Choose yourself and the whole site describes everyone by their relationship to you, for example “your maternal 2× great-grandmother” or “your second cousin once removed”. The choice is saved in this browser only.</p>
+   ${VIEWER?`<p>Right now you are viewing as <b>${plink(VIEWER,false)}</b>. <button class="btn" id="whoclear">Clear</button></p>`:''}
+   ${whoPicker()}`;
+  bindWho(id => { location.hash = '#/person/' + id; setViewer(id); });
+  const c = $('#whoclear'); if(c) c.onclick = () => setViewer(null);
+}
+function relWord(x, v){ const r = relation(x, v); return !r ? '' : r.self ? 'same person' : r.via ? r.text.replace('your', firstName(v) + "'s") : r.text; }
+function pageRelate(a, b){
+  a = T[a] ? a : VIEWER; b = T[b] ? b : null;
+  setTabs([['Relationship calculator','#/relate',1]]);
+  document.title = 'Relationship calculator – ' + SITE;
+  const opts = Object.values(P).sort((x,y)=>sortName(x).localeCompare(sortName(y))).map(p=>`<option value="${p.id}">${esc(p.name)}${p.dates?' ('+esc(p.dates)+')':''}</option>`).join('');
+  let result = '';
+  if(a && b){
+    const w = relWord(b, a), path = relPath(a, b);
+    const head = a === b ? 'That’s the same person.' : w ? `${plink(b,false)} is ${esc(firstName(a))}’s <b>${esc(w)}</b>.` : `No family link between ${plink(a,false)} and ${plink(b,false)} is recorded yet.`;
+    const chain = ids => ids.map((x,i)=>`<div class="step">${plink(x)}${i?` <span class="muted">· ${esc(firstName(ids[0]))}’s ${esc(relWord(x, ids[0]))}</span>`:''}</div>`).join('<div class="arrow">child of ↓</div>');
+    let pathHtml = '';
+    if(path && a !== b) pathHtml = `<h2>How they connect</h2><p>Nearest common ancestor: ${plink(path.ancestor)}.</p>
+        <div class="relcols"><div><h3>${esc(firstName(a))}’s line</h3><div class="chain">${chain(path.a)}</div></div>
+        <div><h3>${esc(firstName(b))}’s line</h3><div class="chain">${chain(path.b)}</div></div></div>`;
+    else if(w && a !== b) pathHtml = `<p class="muted">They are connected through marriage.</p>`;
+    result = `<div class="notice" style="font-size:16px">${head}</div>${pathHtml}`;
+  }
+  view.innerHTML = `<h1 class="title">Relationship calculator</h1>
+    <p>Pick any two people to see how they are related and the line that joins them.</p>
+    <form id="rf" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 16px">
+      <select id="ra" class="filter" style="width:auto;margin:0"><option value="">First person…</option>${opts}</select>
+      <span>and</span>
+      <select id="rb" class="filter" style="width:auto;margin:0"><option value="">Second person…</option>${opts}</select>
+      <button class="btn">Calculate</button>
+    </form>${result}`;
+  if(a) $('#ra').value = a; if(b) $('#rb').value = b;
+  $('#rf').onsubmit = e => { e.preventDefault(); const x = $('#ra').value, y = $('#rb').value; if(x && y) location.hash = `#/relate/${x}/${y}`; };
+}
+
+/* ---------------- tree viewer ---------------- */
+const BW = 214, BH = 50, CW = 262, RH = 60;
+function boxSvg(id, x, y, focus, extra){
+  const t = T[id] || {n:id, s:'U', d:''};
+  const name = t.n.length > 27 ? t.n.slice(0,26)+'…' : t.n;
+  let spLine = '';
+  if(extra){ spLine = extra.length > 34 ? extra.slice(0,33)+'…' : extra; }
+  const h = spLine ? BH + 14 : BH;
+  return `<g class="node ${t.s||'U'}${focus?' focus':''}" data-id="${id}" transform="translate(${x},${y - h/2})">
+    <rect class="bx" width="${BW}" height="${h}" rx="5"></rect>
+    
+    <text class="nm" x="10" y="19">${esc(name)}</text>
+    <text class="dt" x="10" y="37">${esc(t.d||'')}</text>
+    ${spLine?`<text class="sp" x="10" y="54">${esc(spLine)}</text>`:''}
+    ${P[id]?`<g class="art" data-art="${id}" transform="translate(${BW-18},13)"><title>Open article</title><circle r="8" fill="#fff" stroke="#888"></circle><text x="0" y="4" text-anchor="middle" style="font-size:11px;fill:#36c;font-weight:bold">i</text></g>`:''}
+  </g>`;
+}
+function layoutAnc(focus, gens){
+  const nodes = [], edges = []; let next = 0; const seen = new Set();
+  function rec(id, g, path){
+    const n = {id, g, kids:[]};
+    const ps = (T[id]?.p||[]).filter(x=>T[x]);
+    if(g < gens && !path.has(id)){
+      const np = new Set(path); np.add(id);
+      ps.forEach(par => n.kids.push(rec(par, g+1, np)));
+    } else if(ps.length) n.more = true;
+    n.y = n.kids.length ? (n.kids[0].y + n.kids[n.kids.length-1].y)/2 : next++;
+    nodes.push(n); n.kids.forEach(k=>edges.push([n,k]));
+    return n;
+  }
+  const root = rec(focus, 0, new Set());
+  return {nodes, edges, root};
+}
+function layoutDesc(focus, gens){
+  const nodes = [], edges = []; let next = 0;
+  function rec(id, g, path){
+    const t = T[id] || {c:[]};
+    const n = {id, g, kids:[]};
+    const sps = (t.f||[]).map(f=>f[0]).filter(Boolean);
+    n.sp = sps.length ? 'm. ' + sps.map(s=>T[s]?.n||'?').join('; ') : '';
+    const cs = (t.c||[]).filter(x=>T[x]);
+    if(g < gens && !path.has(id)){
+      const np = new Set(path); np.add(id);
+      cs.forEach(c => n.kids.push(rec(c, g+1, np)));
+    } else if(cs.length) n.more = true;
+    const span = n.sp ? 1.25 : 1;
+    if(n.kids.length) n.y = (n.kids[0].y + n.kids[n.kids.length-1].y)/2;
+    else { n.y = next + (span-1)/2; next += span; }
+    nodes.push(n); n.kids.forEach(k=>edges.push([n,k]));
+    return n;
+  }
+  const root = rec(focus, 0, new Set());
+  return {nodes, edges, root};
+}
+function drawTree(el, focus, mode, gens, opts={}){
+  let parts = [];
+  const A = (mode==='anc'||mode==='hourglass') ? layoutAnc(focus, gens) : null;
+  const D = (mode==='desc'||mode==='hourglass') ? layoutDesc(focus, mode==='hourglass' && gens !== Infinity ? Math.min(gens,3) : gens) : null;
+  const items = [], lines = [];
+  const place = (L, dirX) => {
+    const off = L.root.y;
+    L.nodes.forEach(n => { n.X = dirX * n.g * CW; n.Y = (n.y - off) * RH; });
+    L.edges.forEach(([a,b]) => {
+      const ax = dirX > 0 ? a.X + BW : a.X, bx = dirX > 0 ? b.X : b.X + BW;
+      const mx = (ax + bx) / 2;
+      lines.push(`<path class="ln" d="M${ax},${a.Y} H${mx} V${b.Y} H${bx}"></path>`);
+    });
+    L.nodes.forEach(n => {
+      if(n.g === 0 && items.some(s=>s.root)) return;
+      items.push({svg: boxSvg(n.id, n.X, n.Y, n.g===0, n.sp), root:n.g===0});
+      if(n.more){
+        const mx = dirX > 0 ? n.X + BW + 8 : n.X - 8;
+        items.push({svg:`<g class="node" data-id="${n.id}" transform="translate(${mx},${n.Y})"><circle class="more" r="7"></circle><text x="0" y="4" text-anchor="middle" style="font-size:11px">+</text><title>More generations: click to recentre</title></g>`});
+      }
+    });
+  };
+  if(A) place(A, 1);
+  if(D) place(D, mode==='hourglass' ? -1 : 1);
+  const all = [...(A?A.nodes:[]), ...(D?D.nodes:[])];
+  const minX = Math.min(...all.map(n=>n.X)) - 30, maxX = Math.max(...all.map(n=>n.X)) + BW + 30;
+  const minY = Math.min(...all.map(n=>n.Y)) - BH, maxY = Math.max(...all.map(n=>n.Y)) + BH;
+  el.innerHTML = `<svg><g class="vp">${lines.join('')}${items.map(i=>i.svg).join('')}</g></svg>
+    ${opts.mini?'':`<div class="zoomctl"><button class="btn" data-z="in" title="Zoom in">+</button><button class="btn" data-z="out" title="Zoom out">−</button><button class="btn" data-z="fit" title="Fit to screen">⤢</button></div>
+    <div class="legend">Drag to pan · scroll to zoom · click a box to re-centre · <b>i</b> opens the article</div>`}`;
+  const svg = el.querySelector('svg'), vp = el.querySelector('g.vp');
+  let k = 1, tx = 0, ty = 0, minK = 0.12;
+  const apply = () => vp.setAttribute('transform', `translate(${tx},${ty}) scale(${k})`);
+  const fit = (centerFocus) => {
+    const w = el.clientWidth, h = el.clientHeight;
+    k = Math.min(w / (maxX - minX), h / (maxY - minY), opts.mini ? 0.62 : 1.1);
+    k = Math.max(k, opts.mini ? 0.42 : 0.005);
+    minK = Math.min(0.12, k);
+    tx = (w - (maxX - minX) * k) / 2 - minX * k;
+    ty = (h - (maxY - minY) * k) / 2 - minY * k;
+    if(centerFocus && !opts.mini && k < 0.5){
+      k = 0.7;
+      ty = h/2;
+      tx = mode==='hourglass' ? w/2 - (BW/2)*k : 40;
+    }
+    apply();
+  };
+  fit(true);
+  const zoomAt = (f, cx, cy) => { const nk = Math.min(3, Math.max(minK, k*f)); tx = cx - (cx - tx) * nk / k; ty = cy - (cy - ty) * nk / k; k = nk; apply(); };
+  svg.addEventListener('wheel', e => {
+    if(opts.mini && !e.ctrlKey) return;
+    e.preventDefault();
+    const r = svg.getBoundingClientRect();
+    zoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top);
+  }, {passive:false});
+  let drag = null, moved = false;
+  svg.addEventListener('pointerdown', e => { drag = {x:e.clientX, y:e.clientY, tx, ty}; moved = false; });
+  window.addEventListener('pointermove', e => {
+    if(!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if(Math.abs(dx) + Math.abs(dy) > 4){ moved = true; svg.classList.add('drag'); }
+    if(moved){ tx = drag.tx + dx; ty = drag.ty + dy; apply(); }
+  });
+  window.addEventListener('pointerup', () => { drag = null; svg.classList.remove('drag'); });
+  svg.addEventListener('click', e => {
+    if(moved) return;
+    const art = e.target.closest('[data-art]');
+    if(art){ location.hash = '#/person/' + art.dataset.art; return; }
+    const n = e.target.closest('g.node');
+    if(n && n.dataset.id){
+      if(opts.mini) location.hash = '#/person/' + n.dataset.id;
+      else if(opts.onPick) opts.onPick(n.dataset.id);
+    }
+  });
+  el.querySelectorAll('[data-z]').forEach(b => b.onclick = () => {
+    const w = el.clientWidth/2, h = el.clientHeight/2;
+    if(b.dataset.z==='in') zoomAt(1.25, w, h); else if(b.dataset.z==='out') zoomAt(0.8, w, h); else fit(false);
+  });
+}
+// The map's code and coordinates live in tools/map/ and load on the first visit to a map.
+let mapLoad = null;
+function pageMap(id, q){
+  id = id || VIEWER || DATA.roots[0] || Object.keys(T)[0];
+  if(!T[id]) return notFound(id);
+  setTabs([['Article','#/person/'+id,0],['Family tree','#/tree/'+id,0],['Ancestor map','#/map/'+id,1]]);
+  document.title = 'Ancestor map: ' + T[id].n;
+  view.innerHTML = '<p class="muted">Loading the map…</p>';
+  const add = f => new Promise((ok, no) => { const s = document.createElement('script'); s.src = DATA.map_base + f + '?v=' + encodeURIComponent(DATA.built); s.onload = ok; s.onerror = no; document.head.append(s); });
+  mapLoad = mapLoad || Promise.all(['basemap.js','places.js','map.js'].map(add));
+  const here = location.hash;
+  mapLoad.then(() => { if(location.hash === here) drawAncestorMap(id, q); })
+    .catch(e => { mapLoad = null; console.error(e); if(location.hash === here) view.innerHTML = '<h1 class="title">Ancestor map</h1><p>The map could not load. Reload the page to try again.</p>'; });
+}
+function pageTree(id, q){
+  id = id || VIEWER || DATA.roots[0] || Object.keys(T)[0];
+  if(!T[id]) return notFound(id);
+  const mode = q.get('mode') || 'hourglass';
+  const gens = q.get('g')==='all' ? Infinity : +(q.get('g') || (mode==='hourglass' ? 4 : 6));
+  const gStr = g => g===Infinity ? 'all' : g;
+  const go = (nid, m=mode, g=gens) => { location.hash = `#/tree/${nid}?mode=${m}&g=${gStr(g)}`; };
+  setTabs([['Article','#/person/'+id,0],['Family tree','#/tree/'+id,1],['Ancestor map','#/map/'+id,0]]);
+  document.title = 'Family tree: ' + T[id].n;
+  const p = P[id];
+  view.innerHTML = `<h1 class="title">Family tree of ${esc(T[id].n)}</h1>
+    <div class="subtitle">${p&&p.dates?esc(p.dates)+' · ':''}${relText(id)?esc(relText(id))+' · ':''}<a href="#/person/${id}">read the article</a></div>
+    <div class="treebar">
+      <b>View:</b>
+      <button class="btn ${mode==='hourglass'?'on':''}" data-m="hourglass">Ancestors + descendants</button>
+      <button class="btn ${mode==='anc'?'on':''}" data-m="anc">Ancestors (pedigree)</button>
+      <button class="btn ${mode==='desc'?'on':''}" data-m="desc">Descendants</button>
+      <span class="sep"></span>
+      <label>Generations <select id="gsel">${[2,3,4,5,6,8,10,12,15].map(n=>`<option ${n===gens?'selected':''}>${n}</option>`).join('')}<option value="all" ${gens===Infinity?'selected':''}>All</option></select></label>
+      <span class="sep"></span>
+      ${VIEWER?`<a class="btn" href="#/tree/${VIEWER}?mode=${mode}&g=${gStr(gens)}">Me</a>`:''}
+      <input id="tjump" class="filter" style="width:220px;margin:0" placeholder="Jump to person…" list="tlist">
+      <datalist id="tlist">${Object.entries(T).filter(([i])=>P[i]).map(([i,t])=>`<option value="${esc(t.n)} (${i})">`).join('')}</datalist>
+    </div>
+    <div id="tree" class="treewrap" style="height:calc(100vh - 200px);min-height:440px"></div>`;
+  view.querySelectorAll('[data-m]').forEach(b => b.onclick = () => go(id, b.dataset.m, b.dataset.m==='hourglass'&&gens!==Infinity?Math.min(gens,6):gens));
+  $('#gsel').onchange = e => go(id, mode, e.target.value);
+  $('#tjump').onchange = e => { const m = e.target.value.match(/\(([A-Z]\d{4}(?:-\d+)?)\)$/); if(m) go(m[1]); };
+  drawTree($('#tree'), id, mode, gens, {onPick: nid => go(nid)});
+}
+
+function fmtDateTime(iso){
+  if(!iso) return '';
+  const d = new Date(iso);
+  if(isNaN(d)) return esc(iso);
+  return esc(d.toLocaleString(undefined, {year:'numeric', month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}));
+}
+function pageRecent(q){
+  setTabs([['Recent changes','#/recent',1]]);
+  document.title = 'Recent changes – ' + SITE;
+  let kind = q.get('kind') || 'people';
+  let sortCol = q.get('sort') || 'added';
+  let dir = q.get('dir') || 'desc';
+  let filterText = '';
+  function render(){
+    const isPeople = kind === 'people';
+    const raw = isPeople ? Object.values(P).filter(p => !p.stub) : Object.values(S);
+    const ft = filterText.trim().toLowerCase();
+    const rows = raw.filter(r => {
+      if(!ft) return true;
+      const hay = isPeople ? (r.name + ' ' + r.id + ' ' + (r.dates||'') + ' ' + (relText(r.id)||'')).toLowerCase()
+                           : (r.title + ' ' + r.id + ' ' + (r.type||'')).toLowerCase();
+      return hay.includes(ft);
+    });
+    const mul = dir === 'asc' ? 1 : -1;
+    rows.sort((a,b) => {
+      if(sortCol === 'name'){
+        const an = isPeople ? a.name : a.title, bn = isPeople ? b.name : b.title;
+        return an.localeCompare(bn) * mul;
+      }
+      const av = a[sortCol] || '', bv = b[sortCol] || '';
+      if(av === bv) return (a.id||'').localeCompare(b.id||'') * mul;
+      if(!av) return 1;
+      if(!bv) return -1;
+      return av.localeCompare(bv) * mul;
+    });
+    const arrow = col => sortCol === col ? (dir === 'desc' ? ' ▼' : ' ▲') : '';
+    const thStyle = 'cursor:pointer;user-select:none;white-space:nowrap';
+    view.innerHTML = `<h1 class="title">Recent additions &amp; updates</h1>
+      <div class="subtitle">${rows.length} ${isPeople?'people':'sources'} · shown in your local time</div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 12px">
+        <button class="btn ${isPeople?'on':''}" data-kind="people">People (${Object.values(P).filter(p=>!p.stub).length})</button>
+        <button class="btn ${!isPeople?'on':''}" data-kind="sources">Sources (${Object.keys(S).length})</button>
+        <span style="flex:1"></span>
+        <input id="rc-filter" class="filter" style="width:240px;margin:0" placeholder="Filter by name, ID, relation…" value="${esc(filterText)}">
+      </div>
+      <table class="tbl"><thead><tr>
+        <th style="${thStyle}" data-sort="name">${isPeople?'Person':'Source'}${arrow('name')}</th>
+        ${isPeople?'<th>Dates</th><th>Relation</th>':'<th>Type</th>'}
+        <th style="${thStyle}" data-sort="added">Added${arrow('added')}</th>
+        <th style="${thStyle}" data-sort="updated">Updated${arrow('updated')}</th>
+      </tr></thead><tbody>
+      ${rows.map(r => isPeople
+        ? `<tr><td>${plink(r.id,false)} <span class="muted" style="font-size:12px">${esc(r.id)}</span></td><td class="muted">${esc(r.dates||'')}</td><td class="muted">${esc(relText(r.id)||'')}</td><td style="white-space:nowrap">${fmtDateTime(r.added)}</td><td style="white-space:nowrap">${fmtDateTime(r.updated)}</td></tr>`
+        : `<tr><td><a href="#/source/${r.id}">${esc(r.id)} — ${esc(r.title)}</a></td><td class="muted">${esc(r.type||'')}</td><td style="white-space:nowrap">${fmtDateTime(r.added)}</td><td style="white-space:nowrap">${fmtDateTime(r.updated)}</td></tr>`
+      ).join('')}
+      </tbody></table>`;
+    view.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { kind = b.dataset.kind; render(); });
+    view.querySelectorAll('[data-sort]').forEach(th => th.onclick = () => {
+      const c = th.dataset.sort;
+      if(sortCol === c) dir = dir === 'desc' ? 'asc' : 'desc';
+      else { sortCol = c; dir = c === 'name' ? 'asc' : 'desc'; }
+      render();
+    });
+    const inp = $('#rc-filter');
+    if(inp){
+      inp.oninput = e => { filterText = e.target.value; render(); const el = $('#rc-filter'); if(el){ el.focus(); el.setSelectionRange(el.value.length, el.value.length); } };
+    }
+  }
+  render();
+}
+function pageQueue(){
+  setTabs([['Research queue','#/queue',1],['Edit file',DATA.repo+'RESEARCH_QUEUE.md',0]]);
+  document.title = 'Research queue – ' + SITE;
+  view.innerHTML = `<div class="article-body">${DATA.queue || '<p class="muted">No research queue recorded yet.</p>'}</div>`;
+}
+function pageMilitary(){
+  setTabs([['Military service','#/military',1]]);
+  document.title = 'Military service – ' + SITE;
+  const vets = Object.values(P).filter(p => p.military).sort((a,b) => (a.dates||'9999').localeCompare(b.dates||'9999') || a.name.localeCompare(b.name));
+  view.innerHTML = `<h1 class="title">Military service</h1>
+    <div class="subtitle">${vets.length} documented veterans and patriots — generated directly from person records (backed by sources)</div>
+    <table class="tbl"><thead><tr><th>Person</th><th>Dates</th><th>Service</th><th>Relation</th></tr></thead><tbody>
+    ${vets.map(p => `<tr><td>${plink(p.id,false)}</td><td class="muted">${esc(p.dates||'')}</td><td>${p.military}</td><td class="muted">${esc(relText(p.id)||'')}</td></tr>`).join('')}
+    </tbody></table>`;
+}
+function pageMedia(q){
+  setTabs([['Photos & media','#/media',1]]);
+  document.title = 'Photos & media – ' + SITE;
+  const items = DATA.media || [];
+  let tab = q.get('tab') || 'photo';
+  const photosCount = items.filter(m => m.kind==='photo').length;
+  const docsCount = items.filter(m => m.kind==='document').length;
+  function render(){
+    const shown = tab==='all' ? items : items.filter(m => m.kind===tab);
+    const btn = (id, label) => `<button type="button" data-tab="${id}" style="margin-right:6px;padding:4px 10px;border:1px solid #c8ccd1;background:${tab===id?'#eaf3ff':'#fff'};font-weight:${tab===id?'600':'400'};cursor:pointer;border-radius:3px">${label}</button>`;
+    const cards = shown.map(m => {
+      const plinks = (m.people||[]).map(id => plink(id, false)).join(', ');
+      const flinks = (m.families||[]).map(id => `<a href="#/family/${id}">${esc(id)}</a>`).join(', ');
+      const slinks = (m.sources||[]).map(id => `<a href="#/source/${id}">${esc(id)}</a>`).join(', ');
+      const meta = [plinks && `<div><b>People:</b> ${plinks}</div>`, flinks && `<div><b>Family:</b> ${flinks}</div>`, slinks && `<div><b>Source:</b> ${slinks}</div>`].filter(Boolean).join('');
+      return `<div style="border:1px solid #c8ccd1;border-radius:4px;background:#fff;padding:10px;display:flex;flex-direction:column;gap:8px">
+        <a href="${esc(m.href)}" target="_blank" rel="noopener" style="display:block;text-align:center;background:#f8f9fa;border:1px solid #eaecf0;border-radius:3px;padding:6px">
+          <img src="${esc(m.href)}" alt="${esc(m.caption)}" loading="lazy" style="max-width:100%;max-height:220px;object-fit:contain;vertical-align:middle">
+        </a>
+        <div style="font-size:13.5px;font-weight:600;line-height:1.3">${esc(m.caption)}</div>
+        <div style="font-size:12.5px;line-height:1.45">${meta || '<span class="muted">Unlinked</span>'}</div>
+      </div>`;
+    }).join('');
+    view.innerHTML = `<h1 class="title">Photos &amp; media</h1>
+      <div class="subtitle">${photosCount} photographs &amp; portraits, ${docsCount} document images — click any image to open full size</div>
+      <div style="margin:12px 0 16px">${btn('photo', `Photos (${photosCount})`)}${btn('document', `Documents (${docsCount})`)}${btn('all', `All (${items.length})`)}</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px">${cards || '<p class="muted">No media files in this category.</p>'}</div>`;
+    view.querySelectorAll('button[data-tab]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; render(); }));
+  }
+  render();
+}
+
+/* ---------------- family stories (articles) ---------------- */
+function storiesBox(cls){
+  return Object.keys(ART).length ? `<div class="${cls}"><h2>Family stories</h2><ul class="artlist">${artSorted().slice(0,6).map(a=>artItem(a)).join('')}</ul><p><a href="#/articles">All family stories →</a></p></div>` : '';
+}
+function artSorted(){ return Object.values(ART).sort((a,b)=>(a.order-b.order)||a.line.localeCompare(b.line)||a.id.localeCompare(b.id)); }
+function personArticles(id){ return artSorted().filter(a => a.people.includes(id)).concat(artSorted().filter(a => !a.people.includes(id) && a.mentioned.includes(id))); }
+function artItem(a){
+  const mins = Math.max(1, Math.round(a.words/220));
+  return `<li><a href="#/article/${a.id}"><b>${esc(a.title)}</b></a> <span class="badge b-type">${esc(a.type_label)}</span>${a.line?` <span class="muted">${esc(a.line)}${/lines$/.test(a.line)?'':' line'}</span>`:''} <span class="muted">· ${mins} min read</span><br><span class="artsum">${a.summary}</span></li>`;
+}
+function pageArticles(q){
+  setTabs([['Family stories','#/articles',1]]);
+  document.title = 'Family stories – ' + SITE;
+  const by = q.get('by') || 'line';
+  const groups = {};
+  artSorted().forEach(a => { const k = by==='type' ? a.type_label : (a.line || 'Other'); (groups[k] = groups[k]||[]).push(a); });
+  view.innerHTML = `<h1 class="title">Family stories</h1>
+   <div class="subtitle">${Object.keys(ART).length} stories written from the archive's records · group by <a href="#/articles?by=line"${by==='line'?' style="font-weight:bold"':''}>family line</a> · <a href="#/articles?by=type"${by==='type'?' style="font-weight:bold"':''}>kind of story</a></div>
+   <div class="mainbox" style="margin-top:0">Every statement in these stories links to the record behind it (the small numbers). Things the family remembers but no record yet proves are marked as <span class="badge b-family">family knowledge</span> and said so in the text. Nothing is invented: where the records are silent, the stories say so.</div>
+   ${Object.entries(groups).map(([k,list])=>`<h2>${esc(k)}${by==='line'&&!/lines$/.test(k)?' line':''}</h2><ul class="artlist">${list.map(a=>artItem(a)).join('')}</ul>`).join('')}`;
+}
+function pageArticle(id){
+  const a = ART[id];
+  if(!a) return notFound(id);
+  setTabs([['Story','#/article/'+id,1],['All stories','#/articles',0],['Source file',DATA.repo+a.file,0]]);
+  document.title = a.title + ' – ' + SITE;
+  view.innerHTML = `<h1 class="title">${esc(a.title)}</h1>
+   <div class="subtitle"><span class="badge b-type">${esc(a.type_label)}</span>${a.line?` · ${esc(a.line)}${/lines$/.test(a.line)?'':' line'}`:''} · ${Math.max(1,Math.round(a.words/220))} min read · written ${esc(a.written)}${a.reviewed&&a.reviewed!==a.written?`, checked ${esc(a.reviewed)}`:''}</div>
+   <p class="artlead">${a.summary}</p>
+   ${a.toc.length>2?`<div class="toc"><b>Contents</b><ol>${a.toc.map(h=>`<li><a data-jump="${h[2]}" href="javascript:void 0">${esc(h[1])}</a></li>`).join('')}</ol></div>`:''}
+   <div class="article-body">${a.body}</div>
+   ${a.people.length?`<h2>People in this story</h2><p>${a.people.map(x=>plink(x)).join(' · ')}</p>`:''}
+   <h2 id="sec-references">Sources</h2>
+   ${a.refs.length?`<ol class="refs">${a.refs.map(r=>`<li>${r.family?'<span class="badge b-family">family knowledge</span> ':''}<a href="#/source/${r.id}"><b>${esc(r.title)}</b></a>${r.citation?'. '+esc(r.citation):''} ${r.url&&/^https?:/.test(r.url)?`<a class="ext" target="_blank" rel="noopener" href="${esc(r.url)}">record</a>`:''} <span class="muted">[${r.id}]</span></li>`).join('')}</ol>`:'<p class="muted">No sources cited.</p>'}`;
+  view.querySelectorAll('[data-jump]').forEach(x=>x.onclick=()=>document.getElementById(x.dataset.jump)?.scrollIntoView({behavior:'smooth'}));
+}
+
+/* ---------------- router ---------------- */
+function route(){
+  const h = location.hash.replace(/^#\/?/, '');
+  const [path, qs] = h.split('?');
+  const q = new URLSearchParams(qs || '');
+  const [kind, arg] = path.split('/').map(decodeURIComponent);
+  window.scrollTo(0,0);
+  if(kind!=='search') $('#q').value = '';
+  $('#sugg').hidden = true;
+  if(!kind) pageHome();
+  else if(kind==='person') pagePerson(arg);
+  else if(kind==='source') pageSource(arg);
+  else if(kind==='question'||kind==='proof') pageSimple(kind, arg);
+  else if(kind==='family') pageFamily(arg);
+  else if(kind==='articles') pageArticles(q);
+  else if(kind==='article') pageArticle(arg);
+  else if(kind==='tree') pageTree(arg, q);
+  else if(kind==='map') pageMap(arg, q);
+  else if(kind==='people') pagePeople();
+  else if(kind==='surname') pagePeople(arg);
+  else if(kind==='surnames') pageSurnames();
+  else if(kind==='sources') pageSources();
+  else if(kind==='media') pageMedia(q);
+  else if(kind==='recent') pageRecent(q);
+  else if(kind==='military') pageMilitary();
+  else if(kind==='queue') pageQueue();
+  else if(kind==='questions'||kind==='proofs'||kind==='families') pageList(kind);
+  else if(kind==='search') pageSearch(arg||'');
+  else if(kind==='whoami') pageWho();
+  else if(kind==='relate') pageRelate(path.split('/')[1], path.split('/')[2]);
+  else if(kind==='random'){ const ks = Object.keys(P); location.replace('#/person/' + ks[Math.floor(Math.random()*ks.length)]); }
+  else notFound(kind);
+  if(q.get('hl') && kind !== 'tree' && kind !== 'search') highlightIn(view, q.get('hl'));
+}
+$('#side-viewer').innerHTML = VIEWER ? plink(VIEWER,false) + ' <a href="#/whoami" class="muted" style="display:inline;font-size:12px">(change)</a>' : '<a href="#/whoami">Choose who you are</a>';
+$('#logo').innerHTML = esc(SITE) + (DATA.site.tagline ? `<small>${esc(DATA.site.tagline)}</small>` : '');
+if(DATA.repo) $('#repo-link').href = DATA.repo.replace(/blob\/main\/$/, ''); else $('#repo-link').remove();
+if(!DATA.queue) $('#queue-link').remove();
+$('#built').textContent = 'Built ' + DATA.built + (DATA.commit ? ' · ' + DATA.commit.split(' ')[0] : '');
+(function(){
+  const btn = $('#menu-btn'), closeBtn = $('#menu-close'), backdrop = $('#nav-backdrop'), nav = $('#side-nav');
+  if(!btn || !nav) return;
+  function setNav(open){
+    document.body.classList.toggle('nav-open', open);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if(backdrop) backdrop.hidden = !open;
+  }
+  btn.addEventListener('click', () => setNav(!document.body.classList.contains('nav-open')));
+  if(closeBtn) closeBtn.addEventListener('click', () => setNav(false));
+  if(backdrop) backdrop.addEventListener('click', () => setNav(false));
+  nav.addEventListener('click', e => { if(e.target.closest('a')) setNav(false); });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape' && document.body.classList.contains('nav-open')) setNav(false); });
+  window.addEventListener('hashchange', () => setNav(false));
+})();
+window.addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>

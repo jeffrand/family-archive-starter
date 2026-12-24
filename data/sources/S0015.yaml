@@ -1,0 +1,52 @@
+id: S0015
+created: '2026-01-15T12:00:00Z'
+updated: '2026-01-15T12:00:00Z'
+title: 1901 census of England, Joseph Alder household, Leeds
+type: original (census image)
+information: primary (residence); secondary (birth)
+evidence: direct
+repository: Invented for this example
+citation: 1901 census of England, Yorkshire, Leeds, folio 41, household of Joseph Alder (invented example
+  record)
+url: https://example.org/records/census-1901-alder
+assertions:
+- id: S0015-A01
+  persons: [P0012]
+  type: census
+  date: '1901-03-31'
+  place: Leeds, Yorkshire, England
+  value: Head of household, a cloth dresser
+  as_recorded: Joseph Alder, 39, cloth dresser, b. Leeds
+  confidence: proven
+- id: S0015-A02
+  persons: [P0012]
+  type: birth
+  date: abt 1861
+  place: Leeds, Yorkshire, England
+  value: Born
+  as_recorded: 39, b. Leeds
+  confidence: probable
+- id: S0015-A03
+  persons: [P0013]
+  type: census
+  date: '1901-03-31'
+  place: Leeds, Yorkshire, England
+  value: Living with her husband and son
+  as_recorded: Hannah, wife, 34, b. Halifax
+  confidence: proven
+- id: S0015-A04
+  persons: [P0013]
+  type: birth
+  date: abt 1866
+  place: Halifax, Yorkshire, England
+  value: Born
+  as_recorded: 34, b. Halifax
+  confidence: probable
+- id: S0015-A05
+  persons: [P0008]
+  type: census
+  date: '1901-03-31'
+  place: Leeds, Yorkshire, England
+  value: Living with his parents, aged 7
+  as_recorded: Henry, son, 7, scholar
+  confidence: proven

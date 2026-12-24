@@ -1,0 +1,21 @@
+id: S0017
+created: '2026-01-15T12:00:00Z'
+updated: '2026-01-15T12:00:00Z'
+title: New York passenger list, John Penrose, 1913
+type: derivative (index entry)
+information: undetermined
+evidence: direct
+repository: Invented for this example
+citation: New York, passenger list index, S.S. Sample, 9 September 1913, John Penrose (invented example
+  record)
+url: https://example.org/records/ny-arrival-1913-penrose
+assertions:
+- id: S0017-A01
+  persons: [P0010]
+  type: immigration
+  date: '1913-09-09'
+  place: New York, New York
+  value: Landed from Southampton, a miner bound for Butte
+  as_recorded: John Penrose, 23, miner, to Butte, Mont.
+  confidence: probable
+  confidence_note: index only; the page image has not been read

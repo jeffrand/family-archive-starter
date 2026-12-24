@@ -1,0 +1,37 @@
+id: S0002
+created: '2026-01-15T12:00:00Z'
+updated: '2026-01-15T12:00:00Z'
+title: England birth certificate, Henry Alder, 1894
+type: original (certificate image)
+information: primary
+evidence: direct
+repository: Invented for this example
+citation: England, birth certificate, Leeds registration district, June quarter 1894, Henry Alder (invented
+  example record)
+url: https://example.org/records/leeds-birth-1894-alder
+assertions:
+- id: S0002-A01
+  persons: [P0008]
+  type: birth
+  date: '1894-03-14'
+  place: Leeds, Yorkshire, England
+  value: Born, son of Joseph Alder and Hannah, formerly Firth
+  as_recorded: Fourteenth March 1894, 9 Garnet Row; Henry, boy; father Joseph Alder, cloth dresser; mother
+    Hannah Alder formerly Firth
+  confidence: proven
+- id: S0002-A02
+  persons: [P0012]
+  type: occupation
+  date: '1894'
+  place: Leeds, Yorkshire, England
+  value: Cloth dresser
+  as_recorded: Joseph Alder, cloth dresser
+  confidence: proven
+- id: S0002-A03
+  persons: [P0013]
+  type: family
+  date: '1894-03-14'
+  place: Leeds, Yorkshire, England
+  value: Son Henry born
+  as_recorded: mother Hannah Alder formerly Firth
+  confidence: proven

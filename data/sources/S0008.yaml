@@ -1,0 +1,39 @@
+id: S0008
+created: '2026-01-15T12:00:00Z'
+updated: '2026-01-15T12:00:00Z'
+title: 1940 United States census, Henry Alder household, Cleveland
+type: original (census image)
+information: primary (residence); secondary (birth)
+evidence: direct
+repository: Invented for this example
+citation: 1940 U.S. census, Cuyahoga County, Ohio, Cleveland, sheet 11B, household of Henry Alder (invented
+  example record)
+url: https://example.org/records/census-1940-alder
+assertions:
+- id: S0008-A01
+  persons: [P0008]
+  type: census
+  date: '1940-04-12'
+  place: Cleveland, Cuyahoga County, Ohio
+  value: Head of a household of four on East 71st Street, a toolmaker
+  as_recorded: Henry Alder, 46, toolmaker, naturalized
+  confidence: proven
+- id: S0008-A02
+  persons: [P0009]
+  type: census
+  date: '1940-04-12'
+  place: Cleveland, Cuyahoga County, Ohio
+  value: Living on East 71st Street with her husband and two children
+  as_recorded: Margaret, wife, 40, b. Ireland
+  confidence: proven
+- id: S0008-A03
+  persons: [P0004]
+  type: census
+  date: '1940-04-12'
+  place: Cleveland, Cuyahoga County, Ohio
+  value: Living with his parents and sister Rose, in school
+  as_recorded: Walter, son, 14, at school
+  confidence: proven
+- {id: S0008-A04, unidentified: 'Rose Alder, 17', type: census, date: '1940-04-12', place: 'Cleveland,
+    Cuyahoga County, Ohio', value: Daughter in the household of Henry Alder, as_recorded: 'Rose, daughter,
+    17, sales girl', confidence: proven}

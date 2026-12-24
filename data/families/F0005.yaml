@@ -1,0 +1,9 @@
+id: F0005
+husband: P0010
+wife: P0011
+children: [P0006]
+marriage:
+  date: '1915-10-16'
+  place: Butte, Silver Bow County, Montana
+  sources: [S0013]
+sources: [S0013, S0014]

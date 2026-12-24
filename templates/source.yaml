@@ -1,0 +1,21 @@
+# Copy to data/sources/S####.yaml (python3 tools/next_id.py gives the number). One record per file.
+id: S0000
+created: '2026-01-01T00:00:00Z'
+updated: '2026-01-01T00:00:00Z'
+title: What the record is, whose it is, and the year
+type: original (certificate image)          # original, derivative or authored; or: family knowledge
+information: primary (death); secondary (birth)   # primary, secondary or undetermined, per fact
+evidence: direct                            # direct, indirect or negative
+repository: Who holds it or which website
+citation: 'Enough for a stranger to find the same record again'
+url: https://example.org/the-exact-record-page
+accessed: '2026-01-01'
+assertions:
+  - id: S0000-A01
+    persons: [P0000]
+    type: death
+    date: '1958-09-02'
+    place: Town, County, State
+    value: Died at home, aged 86            # the line a reader sees on the timeline
+    as_recorded: 'exactly what the record says, spelling and all'
+    confidence: proven

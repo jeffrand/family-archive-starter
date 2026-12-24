@@ -1,0 +1,13 @@
+# Built by the tools; never edit or commit these
+site/
+dist*/
+.venv/
+exports/
+__pycache__/
+tools/map_source/node_modules/
+tools/map_source/package-lock.json
+.wrangler/
+.DS_Store
+# Secrets do not belong in this repository
+.env*
+.dev.vars*

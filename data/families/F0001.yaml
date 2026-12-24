@@ -1,0 +1,10 @@
+id: F0001
+husband: P0002
+wife: P0003
+children: [P0001]
+children_unlinked: [Peter (b. 1989)]
+marriage:
+  date: '1981-06-20'
+  place: Cleveland, Cuyahoga County, Ohio
+  sources: [S0011]
+sources: [S0001, S0011]

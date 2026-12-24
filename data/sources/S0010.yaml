@@ -1,0 +1,44 @@
+id: S0010
+created: '2026-01-15T12:00:00Z'
+updated: '2026-01-15T12:00:00Z'
+title: Headstone of Henry and Margaret Alder
+type: original (stone, photographed)
+information: secondary (birth); primary (burial)
+evidence: direct
+repository: Invented for this example
+citation: Lakeview Example Cemetery, Cleveland, Ohio, section 4, lot 112, headstone of Henry and Margaret
+  Alder (invented example record)
+url: https://example.org/records/headstone-alder
+assertions:
+- id: S0010-A01
+  persons: [P0008]
+  type: burial
+  date: '1961'
+  place: Cleveland, Cuyahoga County, Ohio
+  value: Buried at Lakeview Example Cemetery
+  as_recorded: HENRY 1894-1961
+  confidence: proven
+- id: S0010-A02
+  persons: [P0008]
+  type: death
+  date: '1961'
+  place: Cleveland, Cuyahoga County, Ohio
+  value: Died
+  as_recorded: HENRY 1894-1961
+  confidence: proven
+- id: S0010-A03
+  persons: [P0009]
+  type: death
+  date: '1975'
+  place: Cleveland, Cuyahoga County, Ohio
+  value: Died
+  as_recorded: MARGARET 1899-1975
+  confidence: proven
+- id: S0010-A04
+  persons: [P0009]
+  type: burial
+  date: '1975'
+  place: Cleveland, Cuyahoga County, Ohio
+  value: Buried at Lakeview Example Cemetery
+  as_recorded: MARGARET 1899-1975
+  confidence: proven

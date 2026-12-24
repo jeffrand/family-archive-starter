@@ -1,0 +1,30 @@
+id: S0006
+created: '2026-01-15T12:00:00Z'
+updated: '2026-01-15T12:00:00Z'
+title: Naturalization of Henry Alder, 1927
+type: original (petition image)
+information: primary (residence); secondary (birth)
+evidence: direct
+repository: Invented for this example
+citation: U.S. District Court, Cleveland, Ohio, petition for naturalization 48213, Henry Alder, 1927 (invented
+  example record)
+url: https://example.org/records/naturalization-1927-alder
+assertions:
+- id: S0006-A01
+  persons: [P0008]
+  type: naturalization
+  date: '1927-11-03'
+  place: Cleveland, Cuyahoga County, Ohio
+  value: Became a United States citizen
+  as_recorded: Henry Alder, toolmaker, wife Margaret, children Rose and Walter
+  confidence: proven
+- id: S0006-A02
+  persons: [P0008]
+  type: birth
+  date: '1895-03-14'
+  place: Leeds, Yorkshire, England
+  value: Born, according to his petition
+  as_recorded: born 14 March 1895 at Leeds
+  confidence: conflict
+  timeline: false
+  note: One year later than the birth certificate. See PR0001.

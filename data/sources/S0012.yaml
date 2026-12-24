@@ -1,0 +1,27 @@
+id: S0012
+created: '2026-01-15T12:00:00Z'
+updated: '2026-01-15T12:00:00Z'
+title: 1911 census of England, John Penrose, Camborne
+type: original (census image)
+information: primary (residence, occupation); secondary (birth)
+evidence: direct
+repository: Invented for this example
+citation: 1911 census of England, Cornwall, Camborne, schedule 88, John Penrose (invented example record)
+url: https://example.org/records/census-1911-penrose
+assertions:
+- id: S0012-A01
+  persons: [P0010]
+  type: census
+  date: '1911-04-02'
+  place: Camborne, Cornwall, England
+  value: Lodging at Camborne, a tin miner working underground
+  as_recorded: John Penrose, lodger, 21, tin miner, b. Camborne
+  confidence: proven
+- id: S0012-A02
+  persons: [P0010]
+  type: birth
+  date: abt 1890
+  place: Camborne, Cornwall, England
+  value: Born
+  as_recorded: 21, b. Camborne
+  confidence: probable
