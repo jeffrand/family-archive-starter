@@ -53,6 +53,19 @@ python3 tools/start_fresh.py Jane Doe F --living --site-name "The Doe Family" --
 
 This moves the invented family to `examples/` and makes you person `P0001`. Then follow **[Getting started](docs/GETTING_STARTED.md)**, which takes you from there to a website your relatives can open.
 
+## Put it online with Cloudflare
+
+Once you have some family in it, you can give your relatives a web address. The free Cloudflare plan is enough for most families, and setup takes about 30 minutes, once:
+
+1. Create a free [Cloudflare](https://dash.cloudflare.com/) account and connect your private repository to it.
+2. Set the build command to `sh tools/build_public.sh` and the deploy command to `npx wrangler deploy`.
+3. Add a sign-in page, so only the relatives you name can open the site. Until you do, anyone with the address can. Living people are left out of the website unless you change that setting.
+4. Use your own web address if you have one.
+
+After that, every change you push to `main` is published by itself. **[Deployment](docs/DEPLOYMENT.md)** has every step and setting. Or ask your agent:
+
+> Follow docs/DEPLOYMENT.md, option B, to put my site on Cloudflare. Check first that no living person appears, and tell me when I need to click something.
+
 ## The guides
 
 | Read this | When |
