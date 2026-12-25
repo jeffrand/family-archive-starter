@@ -306,10 +306,21 @@ function relation(x, v=VIEWER){
   if(x === v) return {self:true, text:'you'};
   const b = bloodRel(x, v);
   if(b && b !== 'self') return {text:b};
-  if(spousesOf(v).includes(x)) return {text: spouseWord(x)};
-  for(const s of spousesOf(x)){ const bs = bloodRel(s, v); if(bs && bs !== 'self') return {text: `${spouseWord(x)} of your ${bs}`, via:true}; }
-  for(const s of spousesOf(v)){ const bs = bloodRel(x, s); if(bs && bs !== 'self') return {text: `${spouseWord(s)}'s ${bs}`}; }
-  return null;
+  if(spousesOf(v).includes(x)) return {text: spouseWord(x), directSpouse:true};
+  const cands = [];
+  for(const s of spousesOf(v)){
+    const c = commonAncestor(s, x), bs = bloodRel(x, s);
+    if(c && bs && bs !== 'self') cands.push({text: `${spouseWord(s)}'s ${bs}`, dist: c.s, prio: 0, kind: 'viewerSpouse', spouse: s, blood: bs});
+  }
+  for(const s of spousesOf(x)){
+    const c = commonAncestor(v, s), bs = bloodRel(s, v);
+    if(c && bs && bs !== 'self') cands.push({text: `${spouseWord(x)} of your ${bs}`, via: true, dist: c.s, prio: 1, kind: 'targetSpouse', spouse: s, blood: bs});
+  }
+  if(!cands.length) return null;
+  cands.sort((p, q) => p.dist - q.dist || p.prio - q.prio);
+  const best = cands[0];
+  best.others = cands.slice(1);
+  return best;
 }
 function relText(x, v=VIEWER, who){
   const r = relation(x, v);
@@ -754,14 +765,32 @@ function pageRelate(a, b){
   const opts = Object.values(P).sort((x,y)=>sortName(x).localeCompare(sortName(y))).map(p=>`<option value="${p.id}">${esc(p.name)}${p.dates?' ('+esc(p.dates)+')':''}</option>`).join('');
   let result = '';
   if(a && b){
-    const w = relWord(b, a), path = relPath(a, b);
-    const head = a === b ? 'That’s the same person.' : w ? `${plink(b,false)} is ${esc(firstName(a))}’s <b>${esc(w)}</b>.` : `No family link between ${plink(a,false)} and ${plink(b,false)} is recorded yet.`;
+    const r = relation(b, a), w = relWord(b, a), path = relPath(a, b);
+    const head = a === b ? 'That’s the same person.' : r ? (r.via ? `${plink(b,false)} is the <b>${esc(w)}</b>.` : `${plink(b,false)} is ${esc(firstName(a))}’s <b>${esc(w)}</b>.`) : `No family link between ${plink(a,false)} and ${plink(b,false)} is recorded yet.`;
     const chain = ids => ids.map((x,i)=>`<div class="step">${plink(x)}${i?` <span class="muted">· ${esc(firstName(ids[0]))}’s ${esc(relWord(x, ids[0]))}</span>`:''}</div>`).join('<div class="arrow">child of ↓</div>');
+    const renderCols = (p1, p2, lp) => `<p>Nearest common ancestor: ${plink(lp.ancestor)}.</p>
+        <div class="relcols"><div><h3>${esc(firstName(p1))}’s line</h3><div class="chain">${chain(lp.a)}</div></div>
+        <div><h3>${esc(firstName(p2))}’s line</h3><div class="chain">${chain(lp.b)}</div></div></div>`;
     let pathHtml = '';
-    if(path && a !== b) pathHtml = `<h2>How they connect</h2><p>Nearest common ancestor: ${plink(path.ancestor)}.</p>
-        <div class="relcols"><div><h3>${esc(firstName(a))}’s line</h3><div class="chain">${chain(path.a)}</div></div>
-        <div><h3>${esc(firstName(b))}’s line</h3><div class="chain">${chain(path.b)}</div></div></div>`;
-    else if(w && a !== b) pathHtml = `<p class="muted">They are connected through marriage.</p>`;
+    if(path && a !== b) pathHtml = `<h2>How they connect</h2>${renderCols(a, b, path)}`;
+    else if(r && a !== b){
+      if(r.directSpouse) pathHtml = `<h2>How they connect</h2><p>${plink(a)} and ${plink(b)} are married.</p>`;
+      else if(r.kind === 'viewerSpouse'){
+        const mp = relPath(r.spouse, b);
+        pathHtml = `<h2>How they connect</h2><p>${plink(a)} is married to ${plink(r.spouse)}, and ${plink(b)} is ${esc(firstName(r.spouse))}’s <b>${esc(r.blood)}</b>.</p>` + (mp ? renderCols(r.spouse, b, mp) : '');
+      }else if(r.kind === 'targetSpouse'){
+        const mp = relPath(a, r.spouse);
+        pathHtml = `<h2>How they connect</h2><p>${plink(b)} is married to ${plink(r.spouse)}, who is ${esc(firstName(a))}’s <b>${esc(r.blood)}</b>.</p>` + (mp ? renderCols(a, r.spouse, mp) : '');
+      }else pathHtml = `<p class="muted">They are connected through marriage.</p>`;
+      if(r.others && r.others.length){
+        const oLinks = r.others.map(o => {
+          const label = o.via ? o.text.replace('your', firstName(a) + '’s') : `${firstName(a)}’s ${o.text}`;
+          const target = o.kind === 'targetSpouse' ? `#/relate/${a}/${o.spouse}` : `#/relate/${o.spouse}/${b}`;
+          return `<li><b>${esc(label)}</b> via ${plink(o.spouse)} (<a href="${target}">see blood line</a>)</li>`;
+        }).join('');
+        pathHtml += `<h3>Other connections</h3><ul>${oLinks}</ul>`;
+      }
+    }
     result = `<div class="notice" style="font-size:16px">${head}</div>${pathHtml}`;
   }
   view.innerHTML = `<h1 class="title">Relationship calculator</h1>
