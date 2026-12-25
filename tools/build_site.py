@@ -1175,9 +1175,25 @@ def build(args):
     img_exts = ('.jpg', '.jpeg', '.png', '.webp', '.gif')
     captions = {}
     ref_people = {}
+    ref_sources = {}
     for pid_k, d_p in people.items():
         if pid_k in redact:
             continue
+        for m_ent in (d_p.get('media') or []):
+            m_path = m_ent.get('file') or m_ent.get('path') if isinstance(m_ent, dict) else str(m_ent)
+            if not m_path:
+                continue
+            fn = os.path.basename(str(m_path))
+            ref_people.setdefault(fn, set()).add(pid_k)
+            if isinstance(m_ent, dict):
+                cap = (m_ent.get('caption') or '').strip()
+                if cap:
+                    captions.setdefault(fn, cap)
+                src = m_ent.get('source')
+                if src:
+                    for s_id in (src if isinstance(src, list) else [src]):
+                        if s_id:
+                            ref_sources.setdefault(fn, set()).add(str(s_id))
         body_txt = d_p.get('_body') or ''
         for m_img in re.finditer(r'!\[([^\]]*)\]\(([^)]+)\)', body_txt):
             fn = os.path.basename(m_img.group(2))
@@ -1189,13 +1205,14 @@ def build(args):
 
     def _pretty_caption(fn):
         stem = os.path.splitext(fn)[0]
-        stem = re.sub(r'^(?:[PFS]\d{4}(?:-or-[PFS]\d{4})?-)+', '', stem)
+        stem = re.sub(r'^(?:[PFS]\d{4}(?:-or-[PFS]\d{4})?-)+', '', stem, flags=re.I)
         return stem.replace('-', ' ').replace('_', ' ').strip().capitalize()
 
     def photo_ok(fn):
         """Leave out a photo filed under a living person, or under a family with a living partner."""
-        for rid in re.findall(r'(?<![A-Za-z0-9])([PF]\d{4})(?!\d)', fn):
-            if rid in redact or (rid in F and {F[rid]['husband'], F[rid]['wife']} & redact):
+        for rid in re.findall(r'(?<![A-Za-z0-9])([PF]\d{4})(?!\d)', fn, re.I):
+            rid_u = rid.upper()
+            if rid_u in redact or (rid_u in F and {F[rid_u]['husband'], F[rid_u]['wife']} & redact):
                 return False
         return True
 
@@ -1209,8 +1226,8 @@ def build(args):
                 continue
             pids = set(ref_people.get(fn, set()))
             fids = set()
-            for m_id in re.finditer(r'\b(P\d{4}|F\d{4})\b', fn):
-                rid = m_id.group(1)
+            for m_id in re.finditer(r'(?<![A-Za-z0-9])([PF]\d{4})(?![0-9])', fn, re.I):
+                rid = m_id.group(1).upper()
                 if rid.startswith('P') and rid in people_out:
                     pids.add(rid)
                 elif rid.startswith('F') and rid in F:
@@ -1225,7 +1242,7 @@ def build(args):
                 'caption': captions.get(fn) or _pretty_caption(fn),
                 'people': sorted(p_id for p_id in pids if p_id in people_out),
                 'families': sorted(fids),
-                'sources': [],
+                'sources': sorted(s_id for s_id in ref_sources.get(fn, set()) if s_id in sources_out),
             })
     for fn in sorted(media):
         if fn.startswith('.') or not fn.lower().endswith(img_exts):
