@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>__SITE_NAME__</title>
+<!--__BASE_TAG__-->
+<!--__OG_START__-->
+<!--__META_TAGS__-->
+<!--__OG_END__-->
 <meta name="robots" content="noindex">
 <style>
 :root{
@@ -957,9 +960,9 @@ function pageMap(id, q){
   view.innerHTML = '<p class="muted">Loading the map…</p>';
   const add = f => new Promise((ok, no) => { const s = document.createElement('script'); s.src = DATA.map_base + f + '?v=' + encodeURIComponent(DATA.built); s.onload = ok; s.onerror = no; document.head.append(s); });
   mapLoad = mapLoad || Promise.all(['basemap.js','places.js','map.js'].map(add));
-  const here = location.hash;
-  mapLoad.then(() => { if(location.hash === here) drawAncestorMap(id, q); })
-    .catch(e => { mapLoad = null; console.error(e); if(location.hash === here) view.innerHTML = '<h1 class="title">Ancestor map</h1><p>The map could not load. Reload the page to try again.</p>'; });
+  const here = currentRoute();
+  mapLoad.then(() => { if(currentRoute() === here) drawAncestorMap(id, q); })
+    .catch(e => { mapLoad = null; console.error(e); if(currentRoute() === here) view.innerHTML = '<h1 class="title">Ancestor map</h1><p>The map could not load. Reload the page to try again.</p>'; });
 }
 function pageTree(id, q){
   id = id || VIEWER || DATA.roots[0] || Object.keys(T)[0];
@@ -1147,8 +1150,31 @@ function pageArticle(id){
 }
 
 /* ---------------- router ---------------- */
+const USE_PATH = /^https?:$/.test(location.protocol);
+function currentRoute(){
+  if(location.hash && /^#\//.test(location.hash)) return location.hash.replace(/^#\/?/, '');
+  if(USE_PATH){
+    const p = location.pathname.replace(/^\/+/, '');
+    return p ? p + location.search : '';
+  }
+  return location.hash.replace(/^#\/?/, '');
+}
+function navTo(target, replace=false){
+  const clean = String(target || '').replace(/^#?\/?/, '');
+  if(USE_PATH){
+    history[replace ? 'replaceState' : 'pushState'](null, '', '/' + clean);
+    route();
+  } else {
+    if(replace) location.replace('#/' + clean);
+    else location.hash = '#/' + clean;
+  }
+}
 function route(){
-  const h = location.hash.replace(/^#\/?/, '');
+  if(USE_PATH && /^#\//.test(location.hash)){
+    const upgraded = location.hash.replace(/^#\/?/, '');
+    history.replaceState(null, '', '/' + upgraded);
+  }
+  const h = currentRoute();
   const [path, qs] = h.split('?');
   const q = new URLSearchParams(qs || '');
   const [kind, arg] = path.split('/').map(decodeURIComponent);
@@ -1176,9 +1202,21 @@ function route(){
   else if(kind==='search') pageSearch(arg||'');
   else if(kind==='whoami') pageWho();
   else if(kind==='relate') pageRelate(path.split('/')[1], path.split('/')[2]);
-  else if(kind==='random'){ const ks = Object.keys(P); location.replace('#/person/' + ks[Math.floor(Math.random()*ks.length)]); }
+  else if(kind==='random'){ const ks = Object.keys(P); navTo('person/' + ks[Math.floor(Math.random()*ks.length)], true); }
   else notFound(kind);
   if(q.get('hl') && kind !== 'tree' && kind !== 'search') highlightIn(view, q.get('hl'));
+}
+if(USE_PATH){
+  document.addEventListener('click', e => {
+    if(e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest('a[href]');
+    if(!a || a.target || a.hasAttribute('download')) return;
+    const href = a.getAttribute('href') || '';
+    if(href.startsWith('#/')){
+      e.preventDefault();
+      navTo(href);
+    }
+  });
 }
 $('#side-viewer').innerHTML = VIEWER ? plink(VIEWER,false) + ' <a href="#/whoami" class="muted" style="display:inline;font-size:12px">(change)</a>' : '<a href="#/whoami">Choose who you are</a>';
 $('#logo').innerHTML = esc(SITE) + (DATA.site.tagline ? `<small>${esc(DATA.site.tagline)}</small>` : '');
@@ -1199,8 +1237,10 @@ $('#built').textContent = 'Built ' + DATA.built + (DATA.commit ? ' · ' + DATA.c
   nav.addEventListener('click', e => { if(e.target.closest('a')) setNav(false); });
   document.addEventListener('keydown', e => { if(e.key === 'Escape' && document.body.classList.contains('nav-open')) setNav(false); });
   window.addEventListener('hashchange', () => setNav(false));
+  window.addEventListener('popstate', () => setNav(false));
 })();
 window.addEventListener('hashchange', route);
+window.addEventListener('popstate', route);
 route();
 </script>
 </body>

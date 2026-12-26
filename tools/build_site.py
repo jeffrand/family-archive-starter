@@ -693,10 +693,250 @@ def _json(value):
     return json.dumps(value, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
 
 
-def write_page(tpl, data, out_dir, split=False):
+def _plain_text(s, max_len=190):
+    t = re.sub(r'<[^>]+>', ' ', str(s or ''))
+    t = html.unescape(t)
+    t = re.sub(r'\s+', ' ', t).strip()
+    t = re.sub(r'\s+([.,;:])', r'\1', t)
+    if len(t) > max_len:
+        t = t[:max_len - 1].rsplit(' ', 1)[0].rstrip('.,;:') + '…'
+    return t
+
+
+def _generate_og_assets(out_dir, stats, media_items, site_name='Family Archive', site_url=''):
+    """Write favicon.svg and a 1200x630 branded og-default.jpg card into out_dir."""
+    fav = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
+        '<rect width="64" height="64" rx="12" fill="#1b2a4a"/>'
+        '<circle cx="32" cy="24" r="14" fill="none" stroke="#d4af6a" stroke-width="3"/>'
+        '<path d="M32 38v16M22 46h20M26 24h12M32 18v12" stroke="#d4af6a" stroke-width="3" stroke-linecap="round"/>'
+        '</svg>'
+    )
+    with open(os.path.join(out_dir, 'favicon.svg'), 'w', encoding='utf-8') as fh:
+        fh.write(fav)
+
+    try:
+        from PIL import Image, ImageDraw, ImageFont, ImageOps
+    except Exception:
+        return False
+
+    W, H = 1200, 630
+    img = Image.new('RGB', (W, H), (247, 244, 236))
+    draw = ImageDraw.Draw(img)
+    draw.rectangle([0, 0, 26, H], fill=(27, 42, 74))
+    draw.rectangle([42, 28, W - 28, H - 28], outline=(212, 198, 170), width=2)
+
+    def _font(paths, size):
+        for p in paths:
+            if os.path.isfile(p):
+                try:
+                    return ImageFont.truetype(p, size)
+                except Exception:
+                    pass
+        return ImageFont.load_default()
+
+    serif_bold = [
+        '/System/Library/Fonts/Supplemental/Georgia Bold.ttf',
+        '/System/Library/Fonts/NewYork.ttf',
+        '/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf',
+    ]
+    serif_reg = [
+        '/System/Library/Fonts/Supplemental/Georgia.ttf',
+        '/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf',
+    ]
+    sans_reg = [
+        '/System/Library/Fonts/Helvetica.ttc',
+        '/System/Library/Fonts/SFNS.ttf',
+        '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
+    ]
+
+    f_kicker = _font(sans_reg, 22)
+    f_title = _font(serif_bold, 62 if len(site_name) > 18 else 68)
+    f_sub = _font(serif_reg, 27)
+    f_stat = _font(sans_reg, 23)
+    f_foot = _font(sans_reg, 20)
+
+    portraits = []
+    seen_p = set()
+    for m in media_items:
+        if m.get('kind') == 'photo' and 'portrait' in (m.get('file') or '').lower():
+            fp = os.path.join('media', 'photos', m['file'])
+            if os.path.isfile(fp) and fp not in seen_p:
+                seen_p.add(fp)
+                portraits.append(fp)
+                if len(portraits) == 4:
+                    break
+    if len(portraits) < 4:
+        for m in media_items:
+            if m.get('kind') == 'photo':
+                fp = os.path.join('media', 'photos', m['file'])
+                if os.path.isfile(fp) and fp not in seen_p:
+                    seen_p.add(fp)
+                    portraits.append(fp)
+                    if len(portraits) == 4:
+                        break
+
+    if portraits:
+        gx, gy, tw, th, gap = 760, 74, 178, 228, 18
+        for idx, fp in enumerate(portraits):
+            try:
+                im_p = Image.open(fp).convert('RGB')
+                im_p = ImageOps.fit(im_p, (tw, th), method=Image.Resampling.LANCZOS, centering=(0.5, 0.25))
+                cx = gx + (idx % 2) * (tw + gap)
+                cy = gy + (idx // 2) * (th + gap)
+                draw.rectangle([cx - 5, cy - 5, cx + tw + 5, cy + th + 5], fill=(255, 255, 255), outline=(196, 184, 160), width=2)
+                img.paste(im_p, (cx, cy))
+            except Exception:
+                pass
+
+    x0 = 78
+    draw.text((x0, 96), 'GENEALOGY & FAMILY HISTORY', fill=(154, 118, 52), font=f_kicker)
+    draw.text((x0, 138), site_name, fill=(27, 42, 74), font=f_title)
+    draw.rectangle([x0, 234, x0 + 180, 239], fill=(184, 147, 74))
+
+    sub_lines = [
+        'Documented biographies, cited primary records,',
+        'interactive family trees, and historic portraits.',
+    ]
+    for idx, line in enumerate(sub_lines):
+        draw.text((x0, 266 + idx * 38), line, fill=(58, 66, 82), font=f_sub)
+
+    stat_rows = [
+        f"{stats.get('people', 0):,} people  ·  {stats.get('families', 0):,} families",
+        f"{stats.get('sources', 0):,} cited sources  ·  {stats.get('media', 0):,} photographs",
+    ]
+    for idx, line in enumerate(stat_rows):
+        draw.text((x0, 396 + idx * 36), line, fill=(27, 42, 74), font=f_stat)
+
+    host_label = re.sub(r'^https?://', '', site_url or '').rstrip('/')
+    if host_label:
+        draw.text((x0, 536), host_label, fill=(110, 118, 130), font=f_foot)
+
+    img.save(os.path.join(out_dir, 'og-default.jpg'), 'JPEG', quality=88, optimize=True)
+    return True
+
+
+def _write_meta_json(out_dir, data, default_meta, site_name='Family Archive'):
+    """Write compact meta.json for Cloudflare Worker per-page Open Graph previews."""
+    media_by_person = {}
+    media_by_source = {}
+    for m in data.get('media') or []:
+        if m.get('kind') != 'photo':
+            continue
+        for pid in m.get('people') or []:
+            media_by_person.setdefault(pid, []).append(m)
+        for sid in m.get('sources') or []:
+            media_by_source.setdefault(sid, []).append(m)
+
+    p_meta = {}
+    for pid, p in (data.get('people') or {}).items():
+        photos = media_by_person.get(pid, [])
+        main_p = next((m for m in photos if re.search(r'portrait', m.get('file') or '', re.I)), None) or (photos[0] if photos else None)
+        bits = []
+        if p.get('dates'):
+            bits.append(p['dates'])
+        if p.get('occupation'):
+            bits.append(_plain_text(p['occupation'], 90))
+        lead_txt = _plain_text(p.get('lead') or '', 150)
+        if lead_txt:
+            bits.append(lead_txt)
+        elif p.get('birth'):
+            bits.append('Born ' + _plain_text(p['birth'], 80))
+        entry = {'t': p.get('name') or pid}
+        if bits:
+            entry['d'] = _plain_text(' · '.join(bits), 190)
+        if main_p and main_p.get('href'):
+            entry['i'] = main_p['href']
+        p_meta[pid] = entry
+
+    s_meta = {}
+    for sid, s in (data.get('sources') or {}).items():
+        entry = {'t': s.get('title') or sid}
+        desc = _plain_text(s.get('citation') or s.get('body') or '', 190)
+        if desc:
+            entry['d'] = desc
+        files = s.get('files') or []
+        img_f = next((f['href'] for f in files if re.search(r'\.(jpe?g|png|webp)$', f.get('name') or '', re.I)), None)
+        if not img_f and media_by_source.get(sid):
+            img_f = media_by_source[sid][0].get('href')
+        if img_f:
+            entry['i'] = img_f
+        s_meta[sid] = entry
+
+    a_meta = {}
+    for aid, a in (data.get('articles') or {}).items():
+        entry = {'t': a.get('title') or aid}
+        desc = _plain_text(a.get('summary') or '', 190)
+        if desc:
+            entry['d'] = desc
+        for pid in a.get('people') or []:
+            if pid in p_meta and p_meta[pid].get('i'):
+                entry['i'] = p_meta[pid]['i']
+                break
+        a_meta[aid] = entry
+
+    f_meta = {}
+    for fid, f in (data.get('families') or {}).items():
+        entry = {'t': f.get('title') or fid}
+        m_info = f.get('marriage') or {}
+        bits = []
+        if m_info.get('date') and m_info.get('date') != 'unknown':
+            bits.append('Married ' + m_info['date'])
+        if m_info.get('place'):
+            bits.append(m_info['place'])
+        if bits:
+            entry['d'] = _plain_text(' · '.join(bits), 190)
+        f_meta[fid] = entry
+
+    meta_obj = {
+        'site_name': site_name,
+        'default': default_meta,
+        'stats': data.get('stats') or {},
+        'p': p_meta,
+        's': s_meta,
+        'a': a_meta,
+        'f': f_meta,
+    }
+    with open(os.path.join(out_dir, 'meta.json'), 'w', encoding='utf-8') as fh:
+        fh.write(_json(meta_obj))
+
+
+def write_page(tpl, data, out_dir, split=False, site_url=''):
     """Write index.html into out_dir. With split, people and sources go into OUT/data/*.js."""
+    site_name = (data.get('site') or {}).get('name') or 'Family Archive'
+    st = data.get('stats') or {}
+    default_desc = (
+        f"A family history archive of {st.get('people', 0):,} people, "
+        f"{st.get('families', 0):,} families, {st.get('sources', 0):,} cited sources, "
+        f"and {st.get('media', 0):,} historic photographs."
+    )
+    default_meta = {'t': site_name, 'd': default_desc, 'i': 'og-default.jpg'}
+    base_url = site_url.rstrip('/')
+    og_img = f'{base_url}/og-default.jpg' if base_url else 'og-default.jpg'
+    og_url = f'{base_url}/' if base_url else ''
+    meta_lines = [
+        f'<title>{html.escape(site_name)}</title>',
+        f'<meta name="description" content="{html.escape(default_desc, quote=True)}">',
+        '<link rel="icon" type="image/svg+xml" href="favicon.svg">',
+        '<meta property="og:type" content="website">',
+        f'<meta property="og:site_name" content="{html.escape(site_name, quote=True)}">',
+        f'<meta property="og:title" content="{html.escape(site_name, quote=True)}">',
+        f'<meta property="og:description" content="{html.escape(default_desc, quote=True)}">',
+        f'<meta property="og:image" content="{html.escape(og_img, quote=True)}">',
+        '<meta property="og:image:width" content="1200">',
+        '<meta property="og:image:height" content="630">',
+        '<meta name="twitter:card" content="summary_large_image">',
+        f'<meta name="twitter:title" content="{html.escape(site_name, quote=True)}">',
+        f'<meta name="twitter:description" content="{html.escape(default_desc, quote=True)}">',
+        f'<meta name="twitter:image" content="{html.escape(og_img, quote=True)}">',
+    ]
+    if og_url:
+        meta_lines.insert(7, f'<meta property="og:url" content="{html.escape(og_url, quote=True)}">')
+
     tags = []
     if split:
+        _generate_og_assets(out_dir, st, data.get('media') or [], site_name=site_name, site_url=site_url)
+        _write_meta_json(out_dir, data, default_meta, site_name=site_name)
         data = dict(data)
         shards = os.path.join(out_dir, 'data')
         os.makedirs(shards, exist_ok=True)
@@ -717,7 +957,13 @@ def write_page(tpl, data, out_dir, split=False):
                     fh.write('(window.WIKI_DATA=window.WIKI_DATA||[]).push(["%s",{%s}]);\n' % (part, ','.join(items)))
                 tags.append(f'<script src="data/{name}?v={re.sub("[^0-9]", "", data["built"])}"></script>')
     out = os.path.join(out_dir, 'index.html')
-    page = tpl.replace('<!--__DATA_FILES__-->', '\n'.join(tags)).replace('/*__DATA__*/null', _json(data))
+    base_tag = '<base href="/">' if split else ''
+    page = (
+        tpl.replace('<!--__BASE_TAG__-->', base_tag)
+           .replace('<!--__META_TAGS__-->', '\n'.join(meta_lines))
+           .replace('<!--__DATA_FILES__-->', '\n'.join(tags))
+           .replace('/*__DATA__*/null', _json(data))
+    )
     with open(out, 'w', encoding='utf-8') as fh:
         fh.write(page)
     if split and os.path.getsize(out) > HOST_FILE_LIMIT:
@@ -1290,7 +1536,7 @@ def build(args):
                              + '\nReword those places, mark the person living: false if they have died, or see docs/PRIVACY.md.')
     tpl = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'site_template.html'), encoding='utf-8').read().replace('__SITE_NAME__', html.escape(data['site']['name']))
     os.makedirs(args.out, exist_ok=True)
-    out = write_page(tpl, data, args.out, split=args.copy_media)
+    out = write_page(tpl, data, args.out, split=args.copy_media, site_url=args.site_url or cfg.get('site_url', ''))
     if args.copy_media:
         import shutil
         here = os.path.dirname(os.path.abspath(__file__))
@@ -1329,4 +1575,5 @@ if __name__ == '__main__':
     ap.add_argument('--living', choices=archive.LIVING_MODES, help='how to treat living people (default: archive.yaml for --website, else full)')
     ap.add_argument('--out', help='output folder (default: site, or dist with --website)')
     ap.add_argument('--no-stubs', action='store_true', help="don't create entries for people named only in a family's children list")
+    ap.add_argument('--site-url', default='', help='canonical public site origin for Open Graph URLs')
     build(ap.parse_args())
