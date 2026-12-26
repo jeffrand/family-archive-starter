@@ -3,8 +3,12 @@
 {
   // Must match the name of the Worker in the Cloudflare dashboard. It becomes part of the web address.
   "name": "family-archive",
+  "main": "tools/worker.js",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./dist" }
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS"
+  }
   // To use your own domain, put a comma after the line above and add:
   // "routes": [{ "pattern": "family.example.com", "custom_domain": true }]
 }
