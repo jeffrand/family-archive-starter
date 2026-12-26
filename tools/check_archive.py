@@ -321,6 +321,23 @@ try:
 except Exception as e:  # noqa: BLE001
     errors['articles check failed'].append(str(e))
 
+# reserved IDs (data/reserved_ids.yaml): prevent reuse of pruned IDs/media so prune PRs remain cleanly revertible
+if os.path.exists('data/reserved_ids.yaml'):
+    try:
+        import yaml as _yaml
+        res = _yaml.safe_load(open('data/reserved_ids.yaml', encoding='utf-8')) or {}
+        for pid in set(res.get('people') or []) & set(people):
+            errors['reused reserved person id (see data/reserved_ids.yaml)'].append(pid)
+        for fid in set(res.get('families') or []) & set(fams):
+            errors['reused reserved family id (see data/reserved_ids.yaml)'].append(fid)
+        for sid in set(res.get('sources') or []) & set(srcs):
+            errors['reused reserved source id (see data/reserved_ids.yaml)'].append(sid)
+        for mf in (res.get('media') or []):
+            if os.path.exists(mf):
+                errors['reused reserved media path (see data/reserved_ids.yaml)'].append(mf)
+    except Exception as e:  # noqa: BLE001
+        errors['reserved_ids.yaml check failed'].append(str(e))
+
 
 def show(title, coll):
     n = sum(len(v) for v in coll.values())
