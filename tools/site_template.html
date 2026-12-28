@@ -124,6 +124,15 @@ dl.meta dd{margin:0;word-break:break-word}
 .mainbox{border:1px solid var(--line2);background:#f5faff;padding:14px 18px;margin-bottom:16px}
 .mainbox h2{margin-top:4px}
 .filter{padding:6px 10px;border:1px solid var(--line);font:inherit;width:320px;max-width:100%;margin:6px 0 10px}
+.filter-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 10px}
+.filter-bar .filter{margin:0}
+.lineage-toggle{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink);cursor:pointer;user-select:none;padding:4px 9px;border:1px solid var(--line);border-radius:3px;background:#fff;min-height:32px}
+.lineage-toggle:hover{background:var(--box)}
+.lineage-toggle.on{background:#eaf3ff;border-color:#8cb4e6;color:#17468f;font-weight:600}
+.lineage-toggle input{accent-color:var(--link);margin:0;width:15px;height:15px;cursor:pointer}
+.lineage-toggle input:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.lineage-side{margin-top:8px;width:100%;box-sizing:border-box;font-size:12.5px}
+.lineage-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#eaf3ff;border:1px solid #b5cef0;border-radius:3px;padding:7px 12px;margin:8px 0 12px;font-size:13px;color:#17468f}
 table.list{border-collapse:collapse;width:100%;font-size:14px}
 table.list th{text-align:left;border-bottom:2px solid var(--line);padding:5px 8px;cursor:pointer;white-space:nowrap;user-select:none}
 table.list td{border-bottom:1px solid #eaecf0;padding:4px 8px;vertical-align:top}
@@ -259,8 +268,10 @@ function sortName(p){ return (p.surname||'~') + ' ' + p.name; }
 let VIEWER = null;
 try { VIEWER = localStorage.getItem('fa-viewer'); } catch(e) {}
 if(VIEWER && !T[VIEWER]) VIEWER = null;
-function setViewer(id){ VIEWER = id || null; try { id ? localStorage.setItem('fa-viewer', id) : localStorage.removeItem('fa-viewer'); } catch(e) {} location.reload(); }
-const ANC = {};
+let LINEAGE_ONLY = false;
+try { LINEAGE_ONLY = !!(VIEWER && localStorage.getItem('fa-lineage-only') === '1'); } catch(e) {}
+function setViewer(id){ VIEWER = id || null; try { id ? localStorage.setItem('fa-viewer', id) : localStorage.removeItem('fa-viewer'); if(!id) localStorage.removeItem('fa-lineage-only'); } catch(e) {} location.reload(); }
+const ANC = {}, DESC = {};
 function ancestorsOf(start){
   if(ANC[start]) return ANC[start];
   const dist = new Map([[start, {d:0, first:null, prev:null}]]); let frontier = [start];
@@ -274,6 +285,80 @@ function ancestorsOf(start){
     frontier = nxt;
   }
   return ANC[start] = dist;
+}
+function descendantsOf(start){
+  if(DESC[start]) return DESC[start];
+  const dist = new Map([[start, 0]]); let frontier = [start];
+  while(frontier.length){
+    const nxt = [];
+    for(const x of frontier) for(const ch of (T[x]?.c || [])){
+      if(!T[ch] || dist.has(ch)) continue;
+      dist.set(ch, dist.get(x) + 1); nxt.push(ch);
+    }
+    frontier = nxt;
+  }
+  return DESC[start] = dist;
+}
+let _linCache = {v:null, set:null};
+function viewerLineage(v=VIEWER){
+  if(!v || !T[v]) return new Set();
+  if(_linCache.v === v && _linCache.set) return _linCache.set;
+  const set = new Set(ancestorsOf(v).keys());
+  for(const id of descendantsOf(v).keys()) set.add(id);
+  _linCache = {v, set};
+  return set;
+}
+const lineageActive = () => !!(VIEWER && LINEAGE_ONLY);
+const inLineage = id => !lineageActive() || viewerLineage().has(id);
+const sourceInLineage = s => {
+  if(!lineageActive()) return true;
+  const set = viewerLineage();
+  return (s.facts || []).some(f => f.person && set.has(f.person));
+};
+const articleInLineage = a => {
+  if(!lineageActive()) return true;
+  const set = viewerLineage();
+  return (a.people || []).some(id => set.has(id)) || (a.mentioned || []).some(id => set.has(id));
+};
+const familyInLineage = f => {
+  if(!lineageActive()) return true;
+  const set = viewerLineage();
+  return (f.husband && set.has(f.husband)) || (f.wife && set.has(f.wife)) || (f.children || []).some(c => set.has(c));
+};
+const mediaInLineage = m => {
+  if(!lineageActive()) return true;
+  const set = viewerLineage();
+  return (m.people || []).some(id => set.has(id)) || (m.families || []).some(fid => DATA.families[fid] && familyInLineage(DATA.families[fid]));
+};
+const simpleInLineage = item => {
+  if(!lineageActive()) return true;
+  const set = viewerLineage();
+  if((item.backlinks || []).some(b => b.startsWith('P') && set.has(b))) return true;
+  const m = String(item.body || '').match(/\bP\d{4}\b/g);
+  return m ? m.some(id => set.has(id)) : false;
+};
+function syncLineageUI(){
+  const cb = $('#side-lineage');
+  if(cb){ cb.checked = lineageActive(); cb.closest('.lineage-toggle')?.classList.toggle('on', lineageActive()); }
+}
+function setLineageOnly(on){
+  LINEAGE_ONLY = !!(on && VIEWER);
+  try { LINEAGE_ONLY ? localStorage.setItem('fa-lineage-only', '1') : localStorage.removeItem('fa-lineage-only'); } catch(e) {}
+  syncLineageUI();
+  route();
+}
+function lineageControl(id='page-lineage'){
+  if(!VIEWER) return `<a href="#/whoami" class="muted" style="font-size:12.5px">Choose who you are to filter to your lineage</a>`;
+  const on = lineageActive();
+  return `<label class="lineage-toggle ${on?'on':''}" for="${id}" title="Show only direct ancestors and descendants of ${esc(firstName(VIEWER))}"><input type="checkbox" id="${id}" data-lineage-toggle ${on?'checked':''}> Only ${esc(firstName(VIEWER))}'s lineage</label>`;
+}
+function bindLineage(root=view){
+  root.querySelectorAll('[data-lineage-toggle]').forEach(el => {
+    el.onchange = () => setLineageOnly(el.checked);
+  });
+  root.querySelectorAll('[data-lineage-clear]').forEach(btn => {
+    btn.onclick = () => setLineageOnly(false);
+  });
 }
 const ORD = ['','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth'];
 const greats = n => n <= 0 ? '' : n === 1 ? 'great-' : `${n}× great-`;
@@ -354,14 +439,18 @@ function pageHome(){
   setTabs([['Main page','#/',1],['Family tree','#/tree',0],['Ancestor map','#/map',0],['Family stories','#/articles',0]]);
   document.title = SITE;
   const st = DATA.stats;
+  const visPeople = Object.values(P).filter(p => inLineage(p.id));
   const byS = {};
-  Object.values(P).forEach(p => { if(p.surname) (byS[p.surname] = byS[p.surname]||[]).push(p); });
+  visPeople.forEach(p => { if(p.surname) (byS[p.surname] = byS[p.surname]||[]).push(p); });
   const top = Object.entries(byS).sort((a,b)=>b[1].length-a[1].length);
-  const earliest = Object.values(P).filter(p=>p.by).sort((a,b)=>a.by-b.by)[0];
-  const rich = Object.values(P).map(p=>[p,(p.body.match(/<tr>/g)||[]).length]).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const earliest = visPeople.filter(p=>p.by).sort((a,b)=>a.by-b.by)[0];
+  const rich = visPeople.map(p=>[p,(p.body.match(/<tr>/g)||[]).length]).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const visSources = lineageActive() ? Object.values(S).filter(sourceInLineage).length : st.sources;
+  const visArticles = lineageActive() ? Object.values(ART).filter(articleInLineage).length : st.articles;
   view.innerHTML = `
   <h1 class="title">Welcome to ${esc(SITE)}</h1>
   <div class="subtitle">A wiki of ${st.people} people, ${st.sources} cited sources and ${st.media} saved record images. Built ${esc(DATA.built)}${DATA.commit?` from commit ${esc(DATA.commit)}`:''}.</div>
+  ${lineageActive()?`<div class="lineage-banner"><span>Showing only <b>${esc(firstName(VIEWER))}'s lineage</b> (${visPeople.length} of ${st.people} people).</span><button type="button" class="btn" data-lineage-clear>Show everyone</button></div>`:''}
   <div class="mainbox">
     <p style="margin-top:0">Every article is generated from the research archive. Facts carry a confidence level
     (${'<span class="badge b-proven">proven</span> <span class="badge b-probable">probable</span> <span class="badge b-family">family knowledge</span>'})
@@ -372,12 +461,13 @@ function pageHome(){
   ${storiesBox('narrow-only')}
   <div class="cards">
     ${VIEWER?`<div class="card"><div class="muted" style="font-size:12px">You are</div><div style="font-size:17px">${plink(VIEWER,false)}</div>
-       <div style="margin-top:6px"><a class="btn" href="#/tree/${VIEWER}">My tree</a> <a class="btn" href="#/whoami">Change</a></div></div>`:''}
-    <div class="card"><div class="big">${st.people}</div>people · <a href="#/people">list all</a></div>
-    <div class="card"><div class="big">${st.sources}</div>sources · <a href="#/sources">browse</a></div>
-    ${st.articles?`<div class="card"><div class="big">${st.articles}</div>family stories · <a href="#/articles">read</a></div>`:''}
+       <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><a class="btn" href="#/tree/${VIEWER}">My tree</a> <a class="btn" href="#/whoami">Change</a></div>
+       <div style="margin-top:8px">${lineageControl('home-lineage')}</div></div>`:''}
+    <div class="card"><div class="big">${lineageActive()?visPeople.length:st.people}</div>${lineageActive()?'people in your lineage':'people'} · <a href="#/people">list all</a></div>
+    <div class="card"><div class="big">${visSources}</div>${lineageActive()?'sources in your lineage':'sources'} · <a href="#/sources">browse</a></div>
+    ${st.articles?`<div class="card"><div class="big">${visArticles}</div>${lineageActive()?'stories in your lineage':'family stories'} · <a href="#/articles">read</a></div>`:''}
     <div class="card"><div class="big">${st.open_questions}</div>open research questions · <a href="#/questions">see</a></div>
-    ${earliest?`<div class="card"><div class="muted" style="font-size:12px">Earliest person in the archive</div>${plink(earliest.id)}</div>`:''}
+    ${earliest?`<div class="card"><div class="muted" style="font-size:12px">Earliest person${lineageActive()?' in your lineage':' in the archive'}</div>${plink(earliest.id)}</div>`:''}
   </div>
   ${VIEWER?'':`<div class="mainbox" style="background:#fffbe8"><h2 style="margin-top:0">Who are you?</h2><p>Pick yourself from the family tree and every article will say how that person is related to you, for example “your 7× great-grandfather”.</p>${whoPicker()}</div>`}
   ${storiesBox('wide-only')}
@@ -386,6 +476,7 @@ function pageHome(){
   <h2>Family lines</h2>
   <div class="cols">${top.map(([s,ps])=>`<div><a href="#/surname/${encodeURIComponent(s)}"><b>${esc(s)}</b></a> <span class="muted">(${ps.length})</span></div>`).join('')}</div>`;
   bindWho(id => setViewer(id));
+  bindLineage();
 }
 
 const MON = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
@@ -564,12 +655,13 @@ function pageFamily(id){
 
 function pagePeople(filterSurname){
   setTabs([['All people','#/people',!filterSurname],['Surnames','#/surnames',!!filterSurname]]);
-  let list = Object.values(P);
-  if(filterSurname) list = list.filter(p=>p.surname===filterSurname);
+  let all = Object.values(P);
+  if(filterSurname) all = all.filter(p=>p.surname===filterSurname);
+  const list = all.filter(p => inLineage(p.id));
   document.title = (filterSurname||'All people') + ' – ' + SITE;
   view.innerHTML = `<h1 class="title">${filterSurname?esc(filterSurname)+' family':'All people'}</h1>
-   <div class="subtitle">${list.length} people${filterSurname?` · <a href="#/surnames">all surnames</a>`:''}</div>
-   <input class="filter" id="flt" placeholder="Filter by name, place or relation…">
+   <div class="subtitle">${lineageActive()?`${list.length} of ${all.length} people (in ${esc(firstName(VIEWER))}'s lineage)`:`${list.length} people`}${filterSurname?` · <a href="#/surnames">all surnames</a>`:''}</div>
+   <div class="filter-bar"><input class="filter" id="flt" placeholder="Filter by name, place or relation…">${lineageControl('people-lineage')}</div>
    <table class="list" id="plist"><thead><tr><th data-k="name">Name</th><th data-k="by">Born</th><th data-k="place">Birthplace</th><th data-k="rel">${VIEWER?'Relationship to you':'Relationship'}</th></tr></thead><tbody></tbody></table>`;
   let key='name', dir=1;
   const rows = list.map(p=>({id:p.id, name:sortName(p), by:p.by||9999, place:(T[p.id].bp||''), rel:relText(p.id), p}));
@@ -577,48 +669,58 @@ function pagePeople(filterSurname){
     const q = $('#flt').value.toLowerCase();
     const r = rows.filter(x=>!q || (x.p.name+' '+x.place+' '+x.rel+' '+x.p.dates).toLowerCase().includes(q))
       .sort((a,b)=> (a[key]>b[key]?1:a[key]<b[key]?-1:0)*dir);
-    $('#plist tbody').innerHTML = r.map(x=>`<tr><td>${plink(x.id,false)}</td><td>${esc(x.p.dates)}</td><td>${esc(x.place)}</td><td class="muted">${esc(x.rel)}</td></tr>`).join('');
+    $('#plist tbody').innerHTML = r.map(x=>`<tr><td>${plink(x.id,false)}</td><td>${esc(x.p.dates)}</td><td>${esc(x.place)}</td><td class="muted">${esc(x.rel)}</td></tr>`).join('')
+      || '<tr><td colspan="4" class="muted">No matching people.</td></tr>';
   };
   $('#flt').oninput = draw;
   view.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{ dir = key===th.dataset.k ? -dir : 1; key = th.dataset.k; draw(); });
+  bindLineage();
   draw();
 }
 
 function pageSurnames(){
   setTabs([['All people','#/people',0],['Surnames','#/surnames',1]]);
   const byS = {};
-  Object.values(P).forEach(p => { const s = p.surname||'(unknown)'; (byS[s]=byS[s]||[]).push(p); });
-  view.innerHTML = `<h1 class="title">Surnames</h1><div class="subtitle">${Object.keys(byS).length} family names</div>
+  Object.values(P).filter(p => inLineage(p.id)).forEach(p => { const s = p.surname||'(unknown)'; (byS[s]=byS[s]||[]).push(p); });
+  view.innerHTML = `<h1 class="title">Surnames</h1><div class="subtitle">${Object.keys(byS).length} family names${lineageActive()?` in ${esc(firstName(VIEWER))}'s lineage`:''}</div>
+   <div class="filter-bar">${lineageControl('surnames-lineage')}</div>
    <div class="cols">${Object.keys(byS).sort().map(s=>`<div><h3><a href="#/surname/${encodeURIComponent(s)}">${esc(s)}</a> <span class="muted" style="font-weight:normal">(${byS[s].length})</span></h3>
    ${byS[s].sort((a,b)=>(a.by||9999)-(b.by||9999)).map(p=>`<div style="margin:0">${plink(p.id)}</div>`).join('')}</div>`).join('')}</div>`;
+  bindLineage();
 }
 
 function pageSources(){
   setTabs([['Sources','#/sources',1]]);
-  const list = Object.values(S).sort((a,b)=>a.id.localeCompare(b.id));
+  const all = Object.values(S).sort((a,b)=>a.id.localeCompare(b.id));
+  const list = all.filter(sourceInLineage);
   const status = s => s.link_status==='open' ? 'no record yet' : '';
   const badge = s => s.link_status==='open' ? '<span class="badge b-probable">no record yet</span>' : '';
-  view.innerHTML = `<h1 class="title">Sources</h1><div class="subtitle">${DATA.stats.sources} sources · ${DATA.stats.media} saved images</div>
-   <input class="filter" id="flt" placeholder="Filter sources… (try: census, or no record yet)">
+  view.innerHTML = `<h1 class="title">Sources</h1><div class="subtitle">${lineageActive()?`${list.length} of ${DATA.stats.sources} sources (in ${esc(firstName(VIEWER))}'s lineage)`:`${DATA.stats.sources} sources · ${DATA.stats.media} saved images`}</div>
+   <div class="filter-bar"><input class="filter" id="flt" placeholder="Filter sources… (try: census, or no record yet)">${lineageControl('sources-lineage')}</div>
    <table class="list"><thead><tr><th>ID</th><th>Title</th><th>Type</th><th>Status</th><th>Image</th></tr></thead><tbody id="sl"></tbody></table>`;
   const draw = () => {
     const q = $('#flt').value.toLowerCase();
     $('#sl').innerHTML = list.filter(s=>!q||(s.title+' '+s.type+' '+s.id+' '+status(s)).toLowerCase().includes(q)).map(s=>
-      `<tr><td class="nowrap muted">${s.id}</td><td>${slink(s.id)}</td><td class="muted">${esc(s.type)}</td><td>${badge(s)}</td><td>${s.files.length?'saved':''}</td></tr>`).join('');
+      `<tr><td class="nowrap muted">${s.id}</td><td>${slink(s.id)}</td><td class="muted">${esc(s.type)}</td><td>${badge(s)}</td><td>${s.files.length?'saved':''}</td></tr>`).join('')
+      || '<tr><td colspan="5" class="muted">No matching sources.</td></tr>';
   };
   $('#flt').oninput = draw; draw();
+  bindLineage();
 }
 
 function pageList(kind){
   const coll = kind==='questions' ? DATA.questions : kind==='proofs' ? DATA.proofs : DATA.families;
   const k = kind==='questions' ? 'question' : kind==='proofs' ? 'proof' : 'family';
   setTabs([[kind[0].toUpperCase()+kind.slice(1),'#/'+kind,1]]);
-  const list = Object.values(coll).sort((a,b)=>a.id.localeCompare(b.id));
+  const all = Object.values(coll).sort((a,b)=>a.id.localeCompare(b.id));
+  const list = all.filter(x => k==='family' ? familyInLineage(x) : simpleInLineage(x));
   view.innerHTML = `<h1 class="title">${kind==='questions'?'Research questions':kind==='proofs'?'Proof arguments':'Families'}</h1>
-   <div class="subtitle">${list.length} entries</div>
+   <div class="subtitle">${lineageActive()?`${list.length} of ${all.length} entries (in ${esc(firstName(VIEWER))}'s lineage)`:`${list.length} entries`}</div>
+   <div class="filter-bar">${lineageControl('list-lineage')}</div>
    <table class="list"><thead><tr><th>ID</th><th>Title</th>${k==='question'?'<th>Status</th>':''}</tr></thead><tbody>
-   ${list.map(x=>`<tr><td class="muted">${x.id}</td><td><a href="#/${k}/${x.id}">${esc(x.title)}</a></td>${k==='question'?`<td>${x.status==='open'?'<span class="badge b-probable">open</span>':`<span class="badge b-proven">${esc(x.status)}</span>`}</td>`:''}</tr>`).join('')}
+   ${list.map(x=>`<tr><td class="muted">${x.id}</td><td><a href="#/${k}/${x.id}">${esc(x.title)}</a></td>${k==='question'?`<td>${x.status==='open'?'<span class="badge b-probable">open</span>':`<span class="badge b-proven">${esc(x.status)}</span>`}</td>`:''}</tr>`).join('') || `<tr><td colspan="${k==='question'?3:2}" class="muted">No matching entries.</td></tr>`}
    </tbody></table>`;
+  bindLineage();
 }
 
 function notFound(id){ setTabs([]); view.innerHTML = `<h1 class="title">Not found</h1><p>There is no page for <code>${esc(id)}</code>. It may be private or not yet in the archive.</p>`; }
@@ -628,17 +730,27 @@ const norm = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').
 const strip = h => String(h||'').replace(/<br\s*\/?>/gi,' ').replace(/<\/(p|li|tr|td|th|h\d|div)>/gi,' · ').replace(/<[^>]+>/g,' ')
   .replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#x([0-9a-f]+);/gi,(m,h)=>String.fromCodePoint(parseInt(h,16))).replace(/&#(\d+);/g,(m,d)=>String.fromCodePoint(+d)).replace(/(\s*·\s*)+/g,' · ').replace(/\s+/g,' ').trim();
 const INDEX = [
-  ...Object.values(P).map(p=>({kind:'Person', h:'#/person/'+p.id, t:p.name, s:[p.dates, relText(p.id)].filter(Boolean).join(' · '),
+  ...Object.values(P).map(p=>({kind:'Person', id:p.id, h:'#/person/'+p.id, t:p.name, s:[p.dates, relText(p.id)].filter(Boolean).join(' · '),
      title:[p.name,p.married,p.aka,p.heading].join(' '), text:[p.id, strip(p.birth), strip(p.death), strip(p.burial), T[p.id].bp, relText(p.id), strip(p.lead), strip(p.body)].join(' · '), w:3})),
-  ...Object.values(S).map(s=>({kind:'Source', h:'#/source/'+s.id, t:s.title, s:'Source '+s.id,
+  ...Object.values(S).map(s=>({kind:'Source', id:s.id, h:'#/source/'+s.id, t:s.title, s:'Source '+s.id,
      title:s.title, text:[s.id, strip(s.citation), s.meta.map(m=>m[0]+': '+strip(m[1])).join(' · '), s.urls.map(u=>strip(u[1])).join(' '), s.transcription,
        s.facts.map(f=>[f.person&&P[f.person]?P[f.person].name:'', f.fact, f.date, strip(f.value), f.place].join(' ')).join(' · '), strip(s.body)].join(' · '), w:2})),
-  ...Object.values(DATA.questions).map(q=>({kind:'Question', h:'#/question/'+q.id, t:q.title, s:'Research question '+q.id+(q.status?' · '+q.status:''), title:q.title, text:strip(q.body), w:1})),
-  ...Object.values(DATA.proofs).map(q=>({kind:'Proof', h:'#/proof/'+q.id, t:q.title, s:'Proof '+q.id, title:q.title, text:strip(q.body), w:1})),
-  ...Object.values(ART).map(a=>({kind:'Story', h:'#/article/'+a.id, t:a.title, s:a.type_label+(a.line?' · '+a.line+' line':''), title:a.title, text:strip(a.summary)+' '+strip(a.body), w:2})),
-  ...Object.values(DATA.families).map(f=>({kind:'Family', h:'#/family/'+f.id, t:f.title, s:'Family '+f.id, title:f.title, text:strip(f.note)+' '+[f.marriage.date,f.marriage.place].join(' '), w:0})),
+  ...Object.values(DATA.questions).map(q=>({kind:'Question', id:q.id, h:'#/question/'+q.id, t:q.title, s:'Research question '+q.id+(q.status?' · '+q.status:''), title:q.title, text:strip(q.body), w:1})),
+  ...Object.values(DATA.proofs).map(q=>({kind:'Proof', id:q.id, h:'#/proof/'+q.id, t:q.title, s:'Proof '+q.id, title:q.title, text:strip(q.body), w:1})),
+  ...Object.values(ART).map(a=>({kind:'Story', id:a.id, h:'#/article/'+a.id, t:a.title, s:a.type_label+(a.line?' · '+a.line+' line':''), title:a.title, text:strip(a.summary)+' '+strip(a.body), w:2})),
+  ...Object.values(DATA.families).map(f=>({kind:'Family', id:f.id, h:'#/family/'+f.id, t:f.title, s:'Family '+f.id, title:f.title, text:strip(f.note)+' '+[f.marriage.date,f.marriage.place].join(' '), w:0})),
 ];
 INDEX.forEach(x => { x.nt = norm(x.title); x.nx = norm(x.text); });
+function indexInLineage(x){
+  if(!lineageActive()) return true;
+  if(x.kind === 'Person') return inLineage(x.id);
+  if(x.kind === 'Source') return S[x.id] ? sourceInLineage(S[x.id]) : false;
+  if(x.kind === 'Story') return ART[x.id] ? articleInLineage(ART[x.id]) : false;
+  if(x.kind === 'Family') return DATA.families[x.id] ? familyInLineage(DATA.families[x.id]) : false;
+  if(x.kind === 'Question') return DATA.questions[x.id] ? simpleInLineage(DATA.questions[x.id]) : false;
+  if(x.kind === 'Proof') return DATA.proofs[x.id] ? simpleInLineage(DATA.proofs[x.id]) : false;
+  return true;
+}
 function parseQuery(q){
   const terms = [], neg = [];
   String(q).replace(/(-?)"([^"]+)"|(-?)(\S+)/g, (m, n1, phrase, n2, word) => {
@@ -652,6 +764,7 @@ function search(q){
   if(!terms.length) return [];
   const out = [];
   for(const x of INDEX){
+    if(!indexInLineage(x)) continue;
     let score = 0, ok = true;
     for(const t of terms){
       const inT = x.nt.includes(t), cnt = x.nx.split(t).length - 1;
@@ -720,12 +833,13 @@ function pageSearch(q){
   const kinds = ['Person','Source','Story','Question','Proof','Family'];
   const counts = kinds.map(k=>[k, r.filter(x=>x.kind===k).length]).filter(c=>c[1]);
   view.innerHTML = `<h1 class="title">Search results</h1>
-    <div class="subtitle">${r.length} pages contain ${terms.map(t=>'“'+esc(t)+'”').join(' and ')||'nothing'}${counts.length?' · '+counts.map(([k,n])=>`<a href="javascript:void 0" data-k="${k}">${n} ${k==='Person'?(n===1?'person':'people'):n===1?k.toLowerCase():({Story:'stories',Family:'families'})[k]||k.toLowerCase()+'s'}</a>`).join(' · '):''}</div>
-    <form id="sf" style="margin:6px 0 14px"><input class="filter" id="sq" value="${esc(q)}" style="width:420px"> <button class="btn">Search</button>
+    <div class="subtitle">${r.length} pages contain ${terms.map(t=>'“'+esc(t)+'”').join(' and ')||'nothing'}${lineageActive()?` in ${esc(firstName(VIEWER))}'s lineage`:''}${counts.length?' · '+counts.map(([k,n])=>`<a href="javascript:void 0" data-k="${k}">${n} ${k==='Person'?(n===1?'person':'people'):n===1?k.toLowerCase():({Story:'stories',Family:'families'})[k]||k.toLowerCase()+'s'}</a>`).join(' · '):''}</div>
+    <form id="sf" style="margin:6px 0 14px"><div class="filter-bar"><input class="filter" id="sq" value="${esc(q)}" style="width:420px"> <button type="submit" class="btn">Search</button>${lineageControl('search-lineage')}</div>
       <div class="muted" style="font-size:12.5px">Searches every word of every article, source transcription, citation, question and proof. Use "quotes" for a phrase and -word to exclude.</div></form>
     <div id="sr">${r.length?r.map(x=>`<div class="sres" data-kind="${x.kind}"><div><a href="${x.h}?hl=${encodeURIComponent(q)}">${hlText(x.t, terms)}</a> <span class="muted" style="font-size:12.5px">· ${esc(x.kind)}${x.s?' · '+esc(x.s):''}</span></div><div class="snip">${snippet(x, terms)}</div></div>`).join(''):'<p>No pages match. Try fewer words, or part of a word (for example “penr” for Penrose).</p>'}</div>`;
   $('#sf').onsubmit = e => { e.preventDefault(); location.hash = '#/search/' + encodeURIComponent($('#sq').value.trim()); };
   view.querySelectorAll('[data-k]').forEach(a => a.onclick = () => view.querySelectorAll('.sres').forEach(d => d.hidden = d.dataset.kind !== a.dataset.k));
+  bindLineage();
 }
 function highlightIn(root, q){
   const {terms} = parseQuery(q);
@@ -1010,7 +1124,9 @@ function pageRecent(q){
   let filterText = '';
   function render(){
     const isPeople = kind === 'people';
-    const raw = isPeople ? Object.values(P).filter(p => !p.stub) : Object.values(S);
+    const allPeople = Object.values(P).filter(p => !p.stub && inLineage(p.id));
+    const allSources = Object.values(S).filter(sourceInLineage);
+    const raw = isPeople ? allPeople : allSources;
     const ft = filterText.trim().toLowerCase();
     const rows = raw.filter(r => {
       if(!ft) return true;
@@ -1033,10 +1149,11 @@ function pageRecent(q){
     const arrow = col => sortCol === col ? (dir === 'desc' ? ' ▼' : ' ▲') : '';
     const thStyle = 'cursor:pointer;user-select:none;white-space:nowrap';
     view.innerHTML = `<h1 class="title">Recent additions &amp; updates</h1>
-      <div class="subtitle">${rows.length} ${isPeople?'people':'sources'} · shown in your local time</div>
+      <div class="subtitle">${rows.length} ${isPeople?'people':'sources'}${lineageActive()?` in ${esc(firstName(VIEWER))}'s lineage`:''} · shown in your local time</div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 12px">
-        <button class="btn ${isPeople?'on':''}" data-kind="people">People (${Object.values(P).filter(p=>!p.stub).length})</button>
-        <button class="btn ${!isPeople?'on':''}" data-kind="sources">Sources (${Object.keys(S).length})</button>
+        <button type="button" class="btn ${isPeople?'on':''}" data-kind="people">People (${allPeople.length})</button>
+        <button type="button" class="btn ${!isPeople?'on':''}" data-kind="sources">Sources (${allSources.length})</button>
+        ${lineageControl('recent-lineage')}
         <span style="flex:1"></span>
         <input id="rc-filter" class="filter" style="width:240px;margin:0" placeholder="Filter by name, ID, relation…" value="${esc(filterText)}">
       </div>
@@ -1062,6 +1179,7 @@ function pageRecent(q){
     if(inp){
       inp.oninput = e => { filterText = e.target.value; render(); const el = $('#rc-filter'); if(el){ el.focus(); el.setSelectionRange(el.value.length, el.value.length); } };
     }
+    bindLineage();
   }
   render();
 }
@@ -1073,17 +1191,21 @@ function pageQueue(){
 function pageMilitary(){
   setTabs([['Military service','#/military',1]]);
   document.title = 'Military service – ' + SITE;
-  const vets = Object.values(P).filter(p => p.military).sort((a,b) => (a.dates||'9999').localeCompare(b.dates||'9999') || a.name.localeCompare(b.name));
+  const allVets = Object.values(P).filter(p => p.military);
+  const vets = allVets.filter(p => inLineage(p.id)).sort((a,b) => (a.dates||'9999').localeCompare(b.dates||'9999') || a.name.localeCompare(b.name));
   view.innerHTML = `<h1 class="title">Military service</h1>
-    <div class="subtitle">${vets.length} documented veterans and patriots — generated directly from person records (backed by sources)</div>
+    <div class="subtitle">${lineageActive()?`${vets.length} of ${allVets.length} documented veterans and patriots (in ${esc(firstName(VIEWER))}'s lineage)`:`${vets.length} documented veterans and patriots — generated directly from person records (backed by sources)`}</div>
+    <div class="filter-bar">${lineageControl('military-lineage')}</div>
     <table class="tbl"><thead><tr><th>Person</th><th>Dates</th><th>Service</th><th>Relation</th></tr></thead><tbody>
-    ${vets.map(p => `<tr><td>${plink(p.id,false)}</td><td class="muted">${esc(p.dates||'')}</td><td>${p.military}</td><td class="muted">${esc(relText(p.id)||'')}</td></tr>`).join('')}
+    ${vets.map(p => `<tr><td>${plink(p.id,false)}</td><td class="muted">${esc(p.dates||'')}</td><td>${p.military}</td><td class="muted">${esc(relText(p.id)||'')}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">No matching veterans.</td></tr>'}
     </tbody></table>`;
+  bindLineage();
 }
 function pageMedia(q){
   setTabs([['Photos & media','#/media',1]]);
   document.title = 'Photos & media – ' + SITE;
-  const items = DATA.media || [];
+  const allItems = DATA.media || [];
+  const items = allItems.filter(mediaInLineage);
   let tab = q.get('tab') || 'photo';
   const photosCount = items.filter(m => m.kind==='photo').length;
   const docsCount = items.filter(m => m.kind==='document').length;
@@ -1104,17 +1226,19 @@ function pageMedia(q){
       </div>`;
     }).join('');
     view.innerHTML = `<h1 class="title">Photos &amp; media</h1>
-      <div class="subtitle">${photosCount} photographs &amp; portraits, ${docsCount} document images — click any image to open full size</div>
-      <div style="margin:12px 0 16px">${btn('photo', `Photos (${photosCount})`)}${btn('document', `Documents (${docsCount})`)}${btn('all', `All (${items.length})`)}</div>
+      <div class="subtitle">${photosCount} photographs &amp; portraits, ${docsCount} document images${lineageActive()?` in ${esc(firstName(VIEWER))}'s lineage`:''} — click any image to open full size</div>
+      <div class="filter-bar" style="margin:12px 0 16px"><div>${btn('photo', `Photos (${photosCount})`)}${btn('document', `Documents (${docsCount})`)}${btn('all', `All (${items.length})`)}</div>${lineageControl('media-lineage')}</div>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px">${cards || '<p class="muted">No media files in this category.</p>'}</div>`;
     view.querySelectorAll('button[data-tab]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; render(); }));
+    bindLineage();
   }
   render();
 }
 
 /* ---------------- family stories (articles) ---------------- */
 function storiesBox(cls){
-  return Object.keys(ART).length ? `<div class="${cls}"><h2>Family stories</h2><ul class="artlist">${artSorted().slice(0,6).map(a=>artItem(a)).join('')}</ul><p><a href="#/articles">All family stories →</a></p></div>` : '';
+  const list = artSorted().filter(articleInLineage);
+  return list.length ? `<div class="${cls}"><h2>Family stories</h2><ul class="artlist">${list.slice(0,6).map(a=>artItem(a)).join('')}</ul><p><a href="#/articles">All family stories →</a></p></div>` : '';
 }
 function artSorted(){ return Object.values(ART).sort((a,b)=>(a.order-b.order)||a.line.localeCompare(b.line)||a.id.localeCompare(b.id)); }
 function personArticles(id){ return artSorted().filter(a => a.people.includes(id)).concat(artSorted().filter(a => !a.people.includes(id) && a.mentioned.includes(id))); }
@@ -1126,12 +1250,16 @@ function pageArticles(q){
   setTabs([['Family stories','#/articles',1]]);
   document.title = 'Family stories – ' + SITE;
   const by = q.get('by') || 'line';
+  const all = artSorted();
+  const shown = all.filter(articleInLineage);
   const groups = {};
-  artSorted().forEach(a => { const k = by==='type' ? a.type_label : (a.line || 'Other'); (groups[k] = groups[k]||[]).push(a); });
+  shown.forEach(a => { const k = by==='type' ? a.type_label : (a.line || 'Other'); (groups[k] = groups[k]||[]).push(a); });
   view.innerHTML = `<h1 class="title">Family stories</h1>
-   <div class="subtitle">${Object.keys(ART).length} stories written from the archive's records · group by <a href="#/articles?by=line"${by==='line'?' style="font-weight:bold"':''}>family line</a> · <a href="#/articles?by=type"${by==='type'?' style="font-weight:bold"':''}>kind of story</a></div>
+   <div class="subtitle">${lineageActive()?`${shown.length} of ${all.length} stories (in ${esc(firstName(VIEWER))}'s lineage)`:`${all.length} stories written from the archive's records`} · group by <a href="#/articles?by=line"${by==='line'?' style="font-weight:bold"':''}>family line</a> · <a href="#/articles?by=type"${by==='type'?' style="font-weight:bold"':''}>kind of story</a></div>
+   <div class="filter-bar">${lineageControl('articles-lineage')}</div>
    <div class="mainbox" style="margin-top:0">Every statement in these stories links to the record behind it (the small numbers). Things the family remembers but no record yet proves are marked as <span class="badge b-family">family knowledge</span> and said so in the text. Nothing is invented: where the records are silent, the stories say so.</div>
-   ${Object.entries(groups).map(([k,list])=>`<h2>${esc(k)}${by==='line'&&!/lines$/.test(k)?' line':''}</h2><ul class="artlist">${list.map(a=>artItem(a)).join('')}</ul>`).join('')}`;
+   ${Object.entries(groups).map(([k,list])=>`<h2>${esc(k)}${by==='line'&&!/lines$/.test(k)?' line':''}</h2><ul class="artlist">${list.map(a=>artItem(a)).join('')}</ul>`).join('') || '<p class="muted">No stories match this lineage filter.</p>'}`;
+  bindLineage();
 }
 function pageArticle(id){
   const a = ART[id];
@@ -1202,7 +1330,7 @@ function route(){
   else if(kind==='search') pageSearch(arg||'');
   else if(kind==='whoami') pageWho();
   else if(kind==='relate') pageRelate(path.split('/')[1], path.split('/')[2]);
-  else if(kind==='random'){ const ks = Object.keys(P); navTo('person/' + ks[Math.floor(Math.random()*ks.length)], true); }
+  else if(kind==='random'){ const ks = Object.keys(P).filter(inLineage); const pool = ks.length ? ks : Object.keys(P); navTo('person/' + pool[Math.floor(Math.random()*pool.length)], true); }
   else notFound(kind);
   if(q.get('hl') && kind !== 'tree' && kind !== 'search') highlightIn(view, q.get('hl'));
 }
@@ -1218,7 +1346,11 @@ if(USE_PATH){
     }
   });
 }
-$('#side-viewer').innerHTML = VIEWER ? plink(VIEWER,false) + ' <a href="#/whoami" class="muted" style="display:inline;font-size:12px">(change)</a>' : '<a href="#/whoami">Choose who you are</a>';
+$('#side-viewer').innerHTML = VIEWER
+  ? plink(VIEWER,false) + ' <a href="#/whoami" class="muted" style="display:inline;font-size:12px">(change)</a>'
+    + `<label class="lineage-toggle lineage-side ${lineageActive()?'on':''}" for="side-lineage" title="Show only direct ancestors and descendants of ${esc(firstName(VIEWER))}"><input type="checkbox" id="side-lineage" data-lineage-toggle ${lineageActive()?'checked':''}> Only my lineage</label>`
+  : '<a href="#/whoami">Choose who you are</a>';
+bindLineage($('#side-viewer'));
 $('#logo').innerHTML = esc(SITE) + (DATA.site.tagline ? `<small>${esc(DATA.site.tagline)}</small>` : '');
 if(DATA.repo) $('#repo-link').href = DATA.repo.replace(/blob\/main\/$/, ''); else $('#repo-link').remove();
 if(!DATA.queue) $('#queue-link').remove();
